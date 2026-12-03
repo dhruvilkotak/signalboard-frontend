@@ -2,7 +2,8 @@ name: Frontend CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, redesign]
+  workflow_dispatch:  # Actions tab -> Run workflow -> pick a branch to preview it
   pull_request:
     branches: [main, redesign]
 
@@ -50,3 +51,36 @@ jobs:
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  preview:
+    name: Preview on Vercel (redesign)
+    needs: build
+    runs-on: ubuntu-latest
+    # Every push to redesign, or a manual run on any branch. Never production.
+    if: github.ref == 'refs/heads/redesign' || github.event_name == 'workflow_dispatch'
+    concurrency: { group: redesign-preview, cancel-in-progress: true }
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PREVIEW_ALIAS: signalboard-redesign.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+
+      - name: Deploy preview
+        id: deploy
+        run: echo "url=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --yes)" >> "$GITHUB_OUTPUT"
+
+      # One fixed address, so Firebase sign-in and backend CORS only need it added once
+      - name: Point the fixed preview address at it
+        run: vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_ALIAS" --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Summary
+        run: |
+          echo "Preview of ${{ github.ref_name }} -> https://$PREVIEW_ALIAS" >> "$GITHUB_STEP_SUMMARY"
