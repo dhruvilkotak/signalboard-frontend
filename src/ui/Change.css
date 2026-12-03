@@ -1,0 +1,4 @@
+.sb-change { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sb-change--up   { color: var(--sb-up); }
+.sb-change--down { color: var(--sb-down); }
+.sb-change--flat { color: var(--sb-muted); }

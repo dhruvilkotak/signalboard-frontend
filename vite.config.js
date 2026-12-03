@@ -10,5 +10,10 @@ export default defineConfig({
       '/ws':  { target: 'ws://localhost:8000',  ws: true },
     }
   },
-  build: { outDir: 'dist' }
+  build: { outDir: 'dist' },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    css: false,
+  },
 })

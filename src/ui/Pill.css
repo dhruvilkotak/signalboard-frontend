@@ -1,0 +1,13 @@
+.sb-pill {
+  display: inline-flex; align-items: center; gap: var(--sb-1);
+  padding: 3px 10px; border-radius: var(--sb-radius-pill); border: 1px solid;
+  font: 600 var(--sb-fs-xs)/1.4 var(--sb-font); white-space: nowrap;
+}
+.sb-pill__icon { display: inline-flex; font-size: 1.1em; }
+
+.sb-pill--neutral { color: var(--sb-muted); background: var(--sb-surface-2); border-color: var(--sb-line); }
+.sb-pill--brand   { color: var(--sb-brand); background: rgba(15, 255, 163, 0.08); border-color: rgba(15, 255, 163, 0.3); }
+.sb-pill--up      { color: var(--sb-up);    background: rgba(63, 185, 80, 0.1);  border-color: rgba(63, 185, 80, 0.3); }
+.sb-pill--down    { color: var(--sb-down);  background: rgba(248, 81, 73, 0.1);  border-color: rgba(248, 81, 73, 0.3); }
+.sb-pill--amber   { color: var(--sb-amber); background: rgba(227, 179, 65, 0.1); border-color: rgba(227, 179, 65, 0.3); }
+.sb-pill--blue    { color: var(--sb-blue);  background: rgba(88, 166, 255, 0.1); border-color: rgba(88, 166, 255, 0.3); }

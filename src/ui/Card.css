@@ -1,0 +1,8 @@
+.sb-card {
+  background: var(--sb-surface);
+  border: 1px solid var(--sb-line);
+  border-radius: var(--sb-radius);
+  color: var(--sb-text);
+  font-family: var(--sb-font);
+}
+.sb-card--padded { padding: var(--sb-4); }
