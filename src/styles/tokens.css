@@ -1,0 +1,54 @@
+/* styles/tokens.css — design tokens for the redesign (dark, mint brand).
+   Only CSS variables: importing this file changes nothing on screen.
+   New components use --sb-*; old pages keep their own globals.css vars. */
+:root {
+  /* colour */
+  --sb-bg:        #0b0e11;
+  --sb-surface:   #12161b;
+  --sb-surface-2: #181d23;
+  --sb-line:      #22272e;
+  --sb-text:      #f0f3f6;
+  --sb-muted:     #8b949e;
+  --sb-faint:     #6e7681;
+  --sb-brand:     #0fffa3;
+  --sb-brand-ink: #04140d;   /* text on brand fills */
+  --sb-up:        #3fb950;
+  --sb-down:      #f85149;
+  --sb-amber:     #e3b341;
+  --sb-blue:      #58a6ff;
+  --sb-scrim:     rgba(0, 0, 0, 0.6);
+
+  /* type */
+  --sb-font:      "DM Sans", system-ui, -apple-system, sans-serif;
+  --sb-mono:      "Space Mono", ui-monospace, monospace;
+  --sb-fs-xs: 11px;
+  --sb-fs-sm: 13px;
+  --sb-fs-md: 15px;
+  --sb-fs-lg: 18px;
+  --sb-fs-xl: 24px;
+  --sb-fs-2xl: 32px;
+
+  /* space (4 px grid) */
+  --sb-1: 4px;
+  --sb-2: 8px;
+  --sb-3: 12px;
+  --sb-4: 16px;
+  --sb-5: 20px;
+  --sb-6: 24px;
+  --sb-8: 32px;
+
+  /* shape + motion */
+  --sb-radius-sm: 8px;
+  --sb-radius:    12px;
+  --sb-radius-lg: 16px;
+  --sb-radius-pill: 999px;
+  --sb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sb-fast: 120ms;
+  --sb-med:  220ms;
+
+  /* layout */
+  --sb-tap: 44px;            /* minimum touch target (Apple HIG) */
+  --sb-safe-top:    env(safe-area-inset-top, 0px);
+  --sb-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sb-phone-max: 767px;     /* reference only; media queries use the number */
+}

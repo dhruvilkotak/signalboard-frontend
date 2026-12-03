@@ -1,0 +1,50 @@
+.sb-sheet {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sb-4);
+  background: var(--sb-scrim);
+  animation: sb-fade var(--sb-med) var(--sb-ease);
+}
+.sb-sheet__panel {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 440px; max-height: 85vh;
+  background: var(--sb-surface); color: var(--sb-text);
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius-lg);
+  font-family: var(--sb-font); outline: none;
+  animation: sb-pop var(--sb-med) var(--sb-ease);
+}
+.sb-sheet__handle { display: none; }
+.sb-sheet__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sb-4) var(--sb-4) var(--sb-2);
+}
+.sb-sheet__title { font-size: var(--sb-fs-lg); font-weight: 600; margin: 0; }
+.sb-sheet__close {
+  width: var(--sb-tap); height: var(--sb-tap); margin: -10px -10px -10px 0;
+  border: 0; background: none; color: var(--sb-muted);
+  font-size: 26px; line-height: 1; cursor: pointer; border-radius: 50%;
+}
+.sb-sheet__close:focus-visible { outline: 2px solid var(--sb-brand); }
+.sb-sheet__body { padding: 0 var(--sb-4) var(--sb-4); overflow-y: auto; overscroll-behavior: contain; }
+.sb-sheet__foot { padding: var(--sb-3) var(--sb-4) var(--sb-4); border-top: 1px solid var(--sb-line); }
+
+@media (max-width: 767px) {
+  .sb-sheet { align-items: flex-end; padding: 0; }
+  .sb-sheet__panel {
+    max-width: none; max-height: 92vh;
+    border-radius: var(--sb-radius-lg) var(--sb-radius-lg) 0 0; border-bottom: 0;
+    padding-bottom: var(--sb-safe-bottom);
+    animation: sb-rise var(--sb-med) var(--sb-ease);
+  }
+  .sb-sheet__handle {
+    display: block; width: 36px; height: 5px; margin: var(--sb-2) auto 0;
+    border-radius: 3px; background: var(--sb-line);
+  }
+}
+
+@keyframes sb-fade { from { opacity: 0; } }
+@keyframes sb-pop  { from { opacity: 0; transform: scale(0.97); } }
+@keyframes sb-rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sb-sheet, .sb-sheet__panel { animation: none; }
+}
