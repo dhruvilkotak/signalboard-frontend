@@ -1,0 +1,83 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const pricesState = vi.hoisted(() => ({ current: null }));
+vi.mock("../../features/quotes/usePrices", () => ({ usePrices: () => pricesState.current }));
+vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
+vi.mock("../../components/SearchBar", () => ({ default: () => <input aria-label="Search" /> }));
+vi.mock("../live/StockDetail", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
+
+import PhoneHome from "./PhoneHome";
+
+const quote = (symbol, type, price, change_pct, name) => ({
+  symbol, type, price, change_pct, name, prev_close: price, spark: [price - 1, price],
+});
+const live = (prices) => ({ prices, status: "live", lastUpdate: new Date(2026, 11, 4, 9, 59), refresh: vi.fn() });
+
+describe("PhoneHome", () => {
+  beforeEach(() => {
+    pricesState.current = live({
+      AAPL: quote("AAPL", "EQUITY", 346.85, -1.17, "Apple Inc."),
+      SPY: quote("SPY", "ETF", 739.18, 0.04, "SPDR S&P 500 ETF"),
+    });
+  });
+
+  it("lists stocks with name, price and change, plus count and breadth", () => {
+    render(<PhoneHome watchlist={["AAPL", "SPY"]} onAdd={vi.fn()} />);
+    const list = screen.getByRole("list");
+    expect(within(list).getAllByRole("button")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "AAPL, $346.85, -1.17% today" })).toBeInTheDocument();
+    expect(screen.getByText("Apple Inc.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 up · 1 down");
+    expect(screen.getByRole("status")).toHaveTextContent("Updated");
+  });
+
+  it("filters by stocks and ETFs", () => {
+    render(<PhoneHome watchlist={["AAPL", "SPY"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "ETFs" }));
+    expect(screen.getByRole("button", { name: "ETFs" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText("Apple Inc.")).toBeNull();
+    expect(screen.getByText("SPY")).toBeInTheDocument();
+  });
+
+  it("opens a stock full screen and goes back", () => {
+    render(<PhoneHome watchlist={["AAPL", "SPY"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /^AAPL/ }));
+    expect(screen.getByRole("dialog", { name: "AAPL" })).toHaveTextContent("detail for AAPL");
+    fireEvent.click(screen.getByRole("button", { name: "Back to watchlist" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("refresh button fetches now", () => {
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh prices" }));
+    expect(pricesState.current.refresh).toHaveBeenCalled();
+  });
+
+  it("shows loading rows before prices arrive", () => {
+    pricesState.current = { prices: {}, status: "loading", lastUpdate: null, refresh: vi.fn() };
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading prices…");
+    expect(screen.getByRole("button", { name: "AAPL" })).toBeInTheDocument();
+  });
+
+  it("empty watchlist", () => {
+    render(<PhoneHome watchlist={[]} onAdd={vi.fn()} />);
+    expect(screen.getByText("Your watchlist is empty")).toBeInTheDocument();
+  });
+
+  it("first load failed: error with retry", () => {
+    pricesState.current = { prices: {}, status: "error", lastUpdate: null, refresh: vi.fn(async () => {}) };
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    expect(screen.getByText("Couldn’t load prices")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(pricesState.current.refresh).toHaveBeenCalled();
+  });
+
+  it("later failure keeps the last prices and says so", () => {
+    pricesState.current = { ...live({ AAPL: quote("AAPL", "EQUITY", 1, 1) }), status: "error" };
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Couldn’t update prices · showing");
+    expect(screen.getByRole("button", { name: /^AAPL, \$1\.00/ })).toBeInTheDocument();
+  });
+});

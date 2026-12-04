@@ -7,4 +7,5 @@ export { default as Change } from "./Change";
 export { default as Pill } from "./Pill";
 export { default as Sheet } from "./Sheet";
 export { default as Skeleton } from "./Skeleton";
+export { default as Sparkline } from "./Sparkline";
 export { cx } from "./cx";
