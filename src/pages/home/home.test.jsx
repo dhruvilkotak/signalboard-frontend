@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const pricesState = vi.hoisted(() => ({ current: null }));
 vi.mock("../../features/quotes/usePrices", () => ({ usePrices: () => pricesState.current }));
 vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
-vi.mock("../live/StockDetail", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
+vi.mock("../stock/StockPage", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
 
 import PhoneHome from "./PhoneHome";
 

@@ -7,8 +7,10 @@ import { useState } from "react";
 import NewsTab from "../../components/NewsTab";
 import PortfolioTab from "../../components/PortfolioTab";
 import SignalTab from "../../components/SignalTab";
-import { tvChart, tvFinancials, tvSymInfo, tvTechnical } from "../../features/quotes/tradingview";
-import "./StockDetail.css";
+import { CHART_STYLES, INTERVALS } from "../../features/quotes/chartOptions";
+import { tvChart, tvTechnical } from "../../features/quotes/tradingview";
+import FinancialsPanel, { fmtCap } from "./FinancialsPanel";
+import "../../styles/legacy.css";
 
 const INNER_TABS = [
   { id: "chart",     icon: "📊", label: "Chart"      },
@@ -19,13 +21,6 @@ const INNER_TABS = [
   { id: "info",      icon: "ℹ️",  label: "Financials" },
 ];
 
-const fmtCap = (n) => {
-  if (!n) return "—";
-  if (n >= 1e12) return `$${(n/1e12).toFixed(2)}T`;
-  if (n >= 1e9)  return `$${(n/1e9).toFixed(1)}B`;
-  return `$${(n/1e6).toFixed(0)}M`;
-};
-
 export default function StockDetail({ symbol, price, isAdmin }) {
   const [innerTab,   setInnerTab]   = useState("chart");
   const [interval,   setIntervalV]  = useState("D");
@@ -35,7 +30,7 @@ export default function StockDetail({ symbol, price, isAdmin }) {
   const up  = chg >= 0;
 
   return (
-    <div className="sb-stockdetail" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minHeight: 0, background: "#0d1117", color: "#e6edf3" }}>
+    <div className="sb-legacy" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minHeight: 0, background: "#0d1117", color: "#e6edf3" }}>
 
       {/* Symbol header */}
       <div style={{
@@ -72,7 +67,7 @@ export default function StockDetail({ symbol, price, isAdmin }) {
         {innerTab === "chart" && (
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             <div style={{ display: "flex", gap: 2, background: "#161b22", borderRadius: 7, padding: 3 }}>
-              {[["1","1m"],["5","5m"],["15","15m"],["60","1H"],["D","1D"],["W","1W"],["M","1M"]].map(([val, label]) => (
+              {INTERVALS.map(([val, label]) => (
                 <button key={val} onClick={() => setIntervalV(val)} style={{
                   padding: "2px 7px", borderRadius: 4,
                   background: interval === val ? "#21262d" : "transparent",
@@ -82,7 +77,7 @@ export default function StockDetail({ symbol, price, isAdmin }) {
               ))}
             </div>
             <div style={{ display: "flex", gap: 2, background: "#161b22", borderRadius: 7, padding: 3 }}>
-              {[["1","🕯️"],["3","📈"],["8","📊"]].map(([val, icon]) => (
+              {CHART_STYLES.map(([val, icon]) => (
                 <button key={val} onClick={() => setChartStyle(val)} style={{
                   padding: "2px 7px", borderRadius: 4, fontSize: 11,
                   background: chartStyle === val ? "#21262d" : "transparent",
@@ -166,30 +161,7 @@ export default function StockDetail({ symbol, price, isAdmin }) {
           <NewsTab symbol={symbol} />
         </div>
         <div style={{ display: innerTab === "info" ? "flex" : "none", flexDirection: "column", height: "100%", overflowY: "auto" }}>
-          <iframe key={`sinfo-${symbol}`} src={tvSymInfo(symbol, ex)} width="100%" height="160" style={{ flexShrink: 0 }} />
-          <iframe key={`fin-${symbol}`}   src={tvFinancials(symbol, ex)} width="100%" height="480" style={{ flexShrink: 0 }} />
-          {price && (
-            <div style={{ padding: 16 }}>
-              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 8, color: "#6e7681", marginBottom: 10, letterSpacing: 1 }}>LIVE — YAHOO FINANCE</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
-                {[
-                  ["Price",      `$${price.price?.toFixed(2)}`],
-                  ["Change",     `${chg>=0?"+":""}${chg?.toFixed(2)}%`],
-                  ["Open",       `$${price.open?.toFixed(2)}`],
-                  ["Prev Close", `$${price.prev_close?.toFixed(2)}`],
-                  ["High",       `$${price.high?.toFixed(2)}`],
-                  ["Low",        `$${price.low?.toFixed(2)}`],
-                  ["Volume",     price.volume ? `${(price.volume/1e6).toFixed(2)}M` : "—"],
-                  ["Market Cap", fmtCap(price.mkt_cap)],
-                ].map(([l, v]) => (
-                  <div key={l} style={{ background: "#161b22", borderRadius: 8, padding: "8px 10px", border: "1px solid #21262d" }}>
-                    <div style={{ fontSize: 7, color: "#6e7681", fontFamily: "'IBM Plex Mono',monospace", marginBottom: 3, letterSpacing: 1 }}>{l.toUpperCase()}</div>
-                    <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, fontWeight: 700, color: "#e6edf3" }}>{v}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <FinancialsPanel symbol={symbol} price={price} />
         </div>
       </div>
     </div>

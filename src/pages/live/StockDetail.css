@@ -1,7 +1,0 @@
-/* Base styles StockDetail and its tabs relied on from LiveDashboard's global
-   <style> block. Scoped with :where() so they only apply inside this panel
-   and never beat a component's own styles (same weight as a bare selector). */
-:where(.sb-stockdetail) button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
-:where(.sb-stockdetail) iframe { display: block; border: none; }
-@keyframes shimmer { 0%,100% { opacity: .3 } 50% { opacity: .8 } }
-@keyframes blink   { 0%,100% { opacity: 1 }  50% { opacity: .2 } }

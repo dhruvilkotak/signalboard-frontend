@@ -5,6 +5,7 @@ export { default as Button } from "./Button";
 export { default as Card } from "./Card";
 export { default as Change } from "./Change";
 export { default as Pill } from "./Pill";
+export { default as RowButton } from "./RowButton";
 export { default as Sheet } from "./Sheet";
 export { default as Skeleton } from "./Skeleton";
 export { default as Sparkline } from "./Sparkline";
