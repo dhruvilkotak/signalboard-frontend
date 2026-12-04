@@ -5,7 +5,7 @@ import StockScreen from "../../pages/home/StockScreen";
 import { typeLabel, useSymbolSearch } from "./useSymbolSearch";
 
 vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
-vi.mock("../../pages/live/StockDetail", () => ({ default: ({ symbol }) => <p>detail {symbol}</p> }));
+vi.mock("../../pages/stock/StockPage", () => ({ default: ({ symbol }) => <p>detail {symbol}</p> }));
 
 const ok = (data) => ({ ok: true, json: async () => data });
 const results = [

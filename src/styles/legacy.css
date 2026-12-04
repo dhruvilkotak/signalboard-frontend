@@ -1,0 +1,8 @@
+/* styles/legacy.css — base styles the older panels (StockDetail, SignalTab,
+   PortfolioTab, NewsTab) expect from LiveDashboard's global <style> block.
+   Wrap them in .sb-legacy when they're shown outside LiveDashboard.
+   :where() keeps these as weak as a bare selector, so components win. */
+:where(.sb-legacy) button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+:where(.sb-legacy) iframe { display: block; border: none; }
+@keyframes shimmer { 0%,100% { opacity: .3 } 50% { opacity: .8 } }
+@keyframes blink   { 0%,100% { opacity: 1 }  50% { opacity: .2 } }
