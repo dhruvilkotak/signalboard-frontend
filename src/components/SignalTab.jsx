@@ -6,12 +6,11 @@
 // away; a signal that would use 1 of the user's quota needs a click; none left shows
 // the upgrade / reset message instead of calling the API.
 
-import { useState, useEffect, useRef } from "react";
-import {
-  AreaChart, Area, LineChart, Line,
-  XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer,
-} from "recharts";
-import { getOnDemandSignal, forceRegenerateSignal, peekOnDemandSignal, PAYWALL_EVENT } from "../lib/api";
+import { useState } from "react";
+import { PAYWALL_EVENT } from "../lib/api";
+import { cacheStatus, resetLabel } from "../features/signals/signalInfo";
+import { useOnDemandSignal } from "../features/signals/useOnDemandSignal";
+import PredictionChart from "./signal/PredictionChart";
 import InsiderActivity from "./signal/InsiderActivity";
 import SentimentBar from "./signal/SentimentBar";
 import KeyFactors from "./signal/KeyFactors";
@@ -29,97 +28,6 @@ const RISK_COLOR = { LOW: "#3fb950", MEDIUM: "#e3b341", HIGH: "#f85149" };
 
 function fmt(n, d = 2)  { return n == null ? "—" : `$${Number(n).toFixed(d)}`; }
 function fmtPct(n)       { return n == null ? "—" : `${n >= 0 ? "+" : ""}${Number(n).toFixed(2)}%`; }
-
-function cacheStatus(signal) {
-  if (!signal?.generated_at || !signal?.expires_at) return null;
-  try {
-    const gen    = new Date(signal.generated_at);
-    const exp    = new Date(signal.expires_at);
-    const nowMs  = Date.now();
-    const ageMs  = nowMs - gen.getTime();
-    const leftMs = exp.getTime() - nowMs;
-
-    const ageStr = ageMs < 60000
-      ? "just now"
-      : ageMs < 3600000
-      ? `${Math.floor(ageMs / 60000)}m ago`
-      : `${Math.floor(ageMs / 3600000)}h ${Math.floor((ageMs % 3600000) / 60000)}m ago`;
-
-    const leftStr = leftMs <= 0
-      ? "expired"
-      : leftMs < 3600000
-      ? `${Math.floor(leftMs / 60000)}m`
-      : `${Math.floor(leftMs / 3600000)}h`;
-
-    // Stale = older than 2 hours during market hours
-    const isMarketHours = (() => {
-      const et   = new Date(nowMs).toLocaleString("en-US", { timeZone: "America/New_York" });
-      const h    = new Date(et).getHours();
-      return h >= 9 && h < 16;
-    })();
-    const isStale = isMarketHours && ageMs > 7200000; // >2h during market hours
-
-    const session = signal.session || "";
-    const sessionLabel = {
-      pre_market:  "Pre-Market",
-      market:      "Market Hours",
-      post_market: "Post-Market",
-      closed:      "After Hours",
-      on_demand:   "On Demand",
-    }[session] || session;
-
-    return { ageStr, leftStr, expired: leftMs <= 0, isStale, sessionLabel };
-  } catch { return null; }
-}
-
-// ── Price prediction chart ────────────────────────────────────────────────────
-function PredictionChart({ current, targets, signal }) {
-  if (!current || !targets || Object.keys(targets).length === 0) return null;
-  const sigColor = SIG_COLOR[signal]?.color || "#58a6ff";
-
-  const data = [
-    { label: "Now", price: current },
-    targets.week1  ? { label: "1W",  price: targets.week1  } : null,
-    targets.week2  ? { label: "2W",  price: targets.week2  } : null,
-    targets.month1 ? { label: "1M",  price: targets.month1 } : null,
-    targets.month3 ? { label: "3M",  price: targets.month3 } : null,
-  ].filter(Boolean);
-
-  if (data.length < 2) return null;
-
-  const min = Math.min(...data.map(d => d.price)) * 0.97;
-  const max = Math.max(...data.map(d => d.price)) * 1.03;
-
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ fontFamily: MONO, fontSize: 8, color: "#6e7681", letterSpacing: 1, marginBottom: 8 }}>
-        PRICE PREDICTION
-      </div>
-      <ResponsiveContainer width="100%" height={120}>
-        <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id="predGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%"  stopColor={sigColor} stopOpacity={0.3} />
-              <stop offset="95%" stopColor={sigColor} stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
-          <XAxis dataKey="label" tick={{ fontFamily: MONO, fontSize: 8, fill: "#6e7681" }} axisLine={false} tickLine={false} />
-          <YAxis domain={[min, max]} tick={{ fontFamily: MONO, fontSize: 8, fill: "#6e7681" }} axisLine={false} tickLine={false} tickFormatter={v => `$${v.toFixed(0)}`} width={45} />
-          <Tooltip
-            contentStyle={{ background: "#161b22", border: "1px solid #30363d", borderRadius: 6, fontFamily: MONO, fontSize: 10 }}
-            formatter={v => [`$${Number(v).toFixed(2)}`, "Target"]}
-            labelStyle={{ color: "#8b949e" }}
-          />
-          <ReferenceLine y={current} stroke="#30363d" strokeDasharray="3 3" />
-          <Area type="monotone" dataKey="price" stroke={sigColor} strokeWidth={2} fill="url(#predGrad)"
-            dot={{ fill: sigColor, r: 3, strokeWidth: 0 }}
-            activeDot={{ r: 5, fill: sigColor }}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
 
 // ── Loading skeleton ──────────────────────────────────────────────────────────
 function Skeleton({ symbol }) {
@@ -149,13 +57,6 @@ function Skeleton({ symbol }) {
 }
 
 // ── Quota gate cards ──────────────────────────────────────────────────────────
-function resetLabel(quota) {
-  if (!quota?.resets_at) return null;
-  const d = new Date(quota.resets_at);
-  const days = Math.max(1, Math.ceil((d.getTime() - Date.now()) / 86400000));
-  return `${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} (${days} day${days === 1 ? "" : "s"})`;
-}
-
 function GateCard({ children }) {
   return (
     <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
@@ -249,72 +150,8 @@ function NoneLeft({ symbol, gate }) {
 
 // ── Main SignalTab ────────────────────────────────────────────────────────────
 export default function SignalTab({ symbol, currentPrice, isAdmin = false, active = true, onCancel }) {
-  const [signal,   setSignal]   = useState(null);
-  const [loading,  setLoading]  = useState(false);
-  const [error,    setError]    = useState(null);
-  const [forcing,  setForcing]  = useState(false);   // admin force regenerate in flight
-  const [forceMsg, setForceMsg] = useState(null);    // success/error after force
-  const [gate,     setGate]     = useState(null);    // null | "checking" | {status, quota, code}
-  const startedRef = useRef(false);                  // one check per mounted symbol
-
-  async function load() {
-    setGate(null); setError(null); setLoading(true);
-    try {
-      setSignal(await getOnDemandSignal(symbol));
-    } catch (e) {
-      if (e.code === "PAYWALL" || e.code === "WEEKLY_LIMIT") {
-        setGate({ status: "blocked", code: e.code, quota: e.detail?.ondemand || null });
-      } else {
-        setError(e.message);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Only when the tab is actually open. LiveDashboard keeps this mounted (hidden)
-  // and re-keys it on every ticker click, so loading on mount spent quota silently.
-  useEffect(() => {
-    if (!active || startedRef.current) return;
-    startedRef.current = true;
-    let cancelled = false, done = false;
-    setGate("checking");
-    peekOnDemandSignal(symbol)
-      .then(p => {
-        done = true;
-        if (cancelled) return;
-        // Only an already-generated signal opens by itself ("free"). Anything that would
-        // run the AI — "uses_one", and "unlimited" plans too — waits for a click, so
-        // opening a page never runs up the AI bill.
-        if (p?.status === "free") load();
-        else setGate(p);                                   // uses_one | unlimited | blocked
-      })
-      .catch(() => {                                       // can't tell — ask, to be safe
-        done = true;
-        if (!cancelled) setGate({ status: "uses_one", quota: null });
-      });
-    return () => {                                         // tab closed mid-check: re-check next time
-      cancelled = true;
-      if (!done) { startedRef.current = false; setGate(null); }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, symbol]);
-
-  // Admin — force regenerate bypassing the daily cache
-  async function handleForceRegenerate() {
-    setForcing(true); setForceMsg(null);
-    try {
-      const data = await forceRegenerateSignal(symbol);
-      setSignal(data);
-      setError(null);
-      setForceMsg({ type: "ok", text: `✓ Force regenerated — ${data.signal} ${data.confidence}` });
-    } catch (e) {
-      setForceMsg({ type: "err", text: `✗ Failed: ${e.message}` });
-    } finally {
-      setForcing(false);
-      setTimeout(() => setForceMsg(null), 5000);
-    }
-  }
+  const { signal, loading, error, gate, confirm: load, forcing, forceMsg, forceRegenerate: handleForceRegenerate }
+    = useOnDemandSignal(symbol, { active });
 
   const colors = signal ? (SIG_COLOR[signal.signal] || SIG_COLOR.HOLD) : null;
   const cache  = signal ? cacheStatus(signal) : null;

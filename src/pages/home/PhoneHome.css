@@ -22,8 +22,6 @@
 
 .sb-home__meta { margin: 0 0 var(--sb-3); font-size: var(--sb-fs-sm); color: var(--sb-muted); }
 .sb-home__err { color: var(--sb-amber); }
-.sb-up { color: var(--sb-up); }
-.sb-down { color: var(--sb-down); }
 
 .sb-home__filters { display: flex; gap: var(--sb-2); margin-bottom: var(--sb-2); }
 .sb-chip {

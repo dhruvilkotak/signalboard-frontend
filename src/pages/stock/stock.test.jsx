@@ -6,8 +6,8 @@ import { positionStats } from "../../features/portfolio/usePosition";
 const state = vi.hoisted(() => ({ news: null, holding: null, signalMounts: 0 }));
 vi.mock("../../features/news/useNews", async (orig) => ({ ...(await orig()), useNews: () => state.news }));
 vi.mock("../../features/portfolio/usePosition", async (orig) => ({ ...(await orig()), usePosition: () => state.holding }));
-vi.mock("../../components/SignalTab", () => ({
-  default: ({ symbol, active }) => { state.signalMounts += 1; return <p>signal panel {symbol} {String(active)}</p>; },
+vi.mock("./signal/SignalScreen", () => ({
+  default: ({ symbol }) => { state.signalMounts += 1; return <p>signal panel {symbol} true</p>; },
 }));
 vi.mock("../../components/PortfolioTab", () => ({ default: ({ symbol }) => <p>portfolio panel {symbol}</p> }));
 

@@ -1,0 +1,5 @@
+/* ui/utilities.css — tiny shared text-colour helpers. */
+.sb-up    { color: var(--sb-up); }
+.sb-down  { color: var(--sb-down); }
+.sb-amber { color: var(--sb-amber); }
+.sb-blue  { color: var(--sb-blue); }
