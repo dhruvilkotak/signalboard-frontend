@@ -115,7 +115,7 @@ export default function PhoneHome({ watchlist, onAdd, onRemove, onNavigate }) {
           inWatchlist={watchlist.includes(open)}
           canAdd={watchlist.length < WATCHLIST_LIMIT}
           onAdd={onAdd}
-          onClose={() => setOpen(null)}
+          onClose={() => { setOpen(null); pf.reload(); }}
         />
       )}
       <EditWatchlist open={editing} watchlist={watchlist} prices={prices}
