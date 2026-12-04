@@ -1,47 +1,13 @@
+import { fmtFilingDate as fmtDate, fmtMoneyShort as fmtNum } from "../../features/signals/signalInfo";
+
 const MONO = "'IBM Plex Mono', monospace";
+const fmtPrice = (n) => (n == null ? "—" : `$${Number(n).toFixed(2)}`);
 
 const INSIDER_COLOR = {
   Purchase: { color: "#3fb950", bg: "#0d2a1a", border: "#1a6336", icon: "▲" },
   Sale:     { color: "#f85149", bg: "#2a0808", border: "#7a1a1a", icon: "▼" },
   Award:    { color: "#58a6ff", bg: "#0d1a2a", border: "#1a3a6e", icon: "◆" },
 };
-
-function fmtNum(n) {
-  if (!n) return "—";
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
-  return `$${n}`;
-}
-
-function fmtPrice(n) {
-  return n == null ? "—" : `$${Number(n).toFixed(2)}`;
-}
-
-function fmtDate(v) {
-  if (!v) return null;
-
-  const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return v;
-
-  const hasTime = typeof v === "string" && v.includes("T");
-
-  if (!hasTime) {
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  }
-
-  return d.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
-}
 
 export default function InsiderActivity({ trades, summary }) {
   if (!trades) return null;
