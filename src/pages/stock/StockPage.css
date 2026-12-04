@@ -70,7 +70,8 @@
 /* sub-screens */
 .sb-sp__sub { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; background: #0d1117; }
 .sb-sp__sub--technical, .sb-sp__sub--chart { overflow: hidden; }
-.sb-sp__sub--signal { background: var(--sb-bg); }
+.sb-sp__sub--signal, .sb-sp__sub--position { background: var(--sb-bg); }
+.sb-sp__sub--position { overflow: hidden; }
 .sb-sp__sub--chart .sb-chartctl { padding-bottom: var(--sb-3); }
 .sb-sp__fill { flex: 1; min-height: 0; }
 .sb-sp__pad { padding: var(--sb-4); }

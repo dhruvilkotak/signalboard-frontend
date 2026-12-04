@@ -1,0 +1,90 @@
+/* Your position + Buy/Sell on phones */
+.sb-trade__wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--sb-bg); }
+.sb-trade { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sb-4); font-family: var(--sb-font); color: var(--sb-text); background: var(--sb-bg); }
+.sb-trade__center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sb-3); text-align: center; }
+.sb-trade__gap { height: var(--sb-3); }
+.sb-trade__muted { color: var(--sb-muted); font-weight: 400; }
+.sb-trade__small { margin: 0; font-size: var(--sb-fs-xs); line-height: 1.5; }
+.sb-trade__pad { padding: 0 var(--sb-4) var(--sb-3); background: var(--sb-bg); }
+.sb-trade__big { margin: 0; font-size: var(--sb-fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-trade__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sb-3); }
+.sb-trade__ret { font-size: var(--sb-fs-md); font-weight: 600; }
+
+/* market status */
+.sb-trade__market {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: var(--sb-3);
+  padding: var(--sb-2) var(--sb-3); border-radius: var(--sb-radius); border: 1px solid var(--sb-line);
+  background: var(--sb-surface); font-size: var(--sb-fs-sm);
+}
+.sb-trade__mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--sb-faint); }
+.sb-trade__mlabel { font-weight: 600; }
+.sb-trade__mtime { margin-left: auto; color: var(--sb-muted); }
+.sb-trade__market--up .sb-trade__mdot { background: var(--sb-up); animation: blink 2s infinite; }
+.sb-trade__market--up .sb-trade__mlabel { color: var(--sb-brand); }
+.sb-trade__market--amber .sb-trade__mdot { background: var(--sb-amber); }
+.sb-trade__market--amber .sb-trade__mlabel { color: var(--sb-amber); }
+.sb-trade__market--blue .sb-trade__mdot { background: var(--sb-blue); }
+.sb-trade__market--blue .sb-trade__mlabel { color: var(--sb-blue); }
+
+.sb-trade__notice {
+  margin: 0 0 var(--sb-3); padding: var(--sb-3); border-radius: var(--sb-radius);
+  border: 1px solid rgba(227, 179, 65, 0.35); background: rgba(227, 179, 65, 0.08); color: var(--sb-amber); font-size: var(--sb-fs-sm);
+}
+
+/* cards */
+.sb-trade__card {
+  display: flex; flex-direction: column; gap: var(--sb-2); margin: 0 0 var(--sb-3); padding: var(--sb-4);
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius-lg); background: var(--sb-surface);
+}
+.sb-trade__empty { align-items: center; text-align: center; padding: var(--sb-6) var(--sb-4); }
+.sb-trade__empty .sb-trade__big { font-size: var(--sb-fs-lg); }
+.sb-trade__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sb-3); margin: var(--sb-2) 0 0; }
+.sb-trade__grid dt, .sb-trade__wallet dt { font-size: var(--sb-fs-xs); color: var(--sb-muted); }
+.sb-trade__grid dd, .sb-trade__wallet dd { margin: 2px 0 0; font-size: var(--sb-fs-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-trade__bar { height: 6px; margin-top: var(--sb-2); border-radius: 3px; background: var(--sb-line); overflow: hidden; }
+.sb-trade__fill { display: block; height: 100%; border-radius: 3px; }
+.sb-trade__fill--up { background: var(--sb-up); }
+.sb-trade__fill--amber { background: var(--sb-amber); }
+.sb-trade__fill--down { background: var(--sb-down); }
+.sb-trade__wallet { flex-direction: row; justify-content: space-between; }
+.sb-trade__foot { margin: var(--sb-2) 0 0; text-align: center; font-size: var(--sb-fs-xs); color: var(--sb-faint); }
+
+/* bottom actions */
+.sb-trade__bar-bottom {
+  display: flex; gap: var(--sb-3); flex-shrink: 0; padding: var(--sb-3) var(--sb-4);
+  border-top: 1px solid var(--sb-line); background: var(--sb-bg);
+}
+.sb-trade__closed {
+  display: flex; align-items: center; justify-content: center; gap: var(--sb-2); width: 100%; margin: 0;
+  min-height: 52px; border-radius: var(--sb-radius-pill); background: var(--sb-surface); color: var(--sb-muted); font-size: var(--sb-fs-sm);
+}
+
+/* sheets */
+.sb-trade__facts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 var(--sb-4); font-family: var(--sb-font); }
+.sb-trade__facts--est { margin-top: var(--sb-3); padding: var(--sb-3); border-radius: var(--sb-radius); background: var(--sb-bg); }
+.sb-trade__line { display: flex; justify-content: space-between; font-size: var(--sb-fs-sm); }
+.sb-trade__line dt { color: var(--sb-muted); }
+.sb-trade__line dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-trade__seg { display: flex; gap: 4px; padding: 4px; margin-bottom: var(--sb-3); border-radius: var(--sb-radius); background: var(--sb-bg); }
+.sb-trade__seg button {
+  flex: 1; min-height: 36px; border: 0; border-radius: var(--sb-radius-sm); background: none; cursor: pointer;
+  color: var(--sb-muted); font: 500 var(--sb-fs-sm)/1 var(--sb-font);
+}
+.sb-trade__seg button.is-on { background: var(--sb-surface-2); color: var(--sb-text); font-weight: 600; }
+.sb-trade__quick { display: flex; gap: var(--sb-2); margin-bottom: var(--sb-3); }
+.sb-trade__quick .sb-chip { flex: 1; padding: 0; }
+.sb-trade__amount {
+  display: flex; align-items: center; gap: var(--sb-2); padding: 0 var(--sb-4); min-height: 56px;
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius); background: var(--sb-bg);
+  color: var(--sb-muted); font: 600 var(--sb-fs-xl)/1 var(--sb-font);
+}
+.sb-trade__amount:focus-within { border-color: var(--sb-brand); }
+.sb-trade__amount input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--sb-text);
+  font: 600 var(--sb-fs-xl)/1 var(--sb-font); font-variant-numeric: tabular-nums;
+}
+.sb-trade__err { margin: var(--sb-2) 0 0; color: var(--sb-down); font-size: var(--sb-fs-sm); }
+.sb-trade__note { margin: var(--sb-3) 0 0; color: var(--sb-faint); font-size: var(--sb-fs-xs); line-height: 1.5; }
+.sb-trade__amount input { -moz-appearance: textfield; appearance: textfield; }
+.sb-trade__amount input::-webkit-outer-spin-button,
+.sb-trade__amount input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

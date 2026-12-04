@@ -1,9 +1,10 @@
 // src/components/PortfolioTab.jsx — v4
 // Manual trades from available cash. No strategy needed. Simple and clean.
 
-import { useState, useEffect } from "react";
-import { getPortfolioOverview, manualBuy, manualSell } from "../lib/api";
+import { useState } from "react";
 import { useMarketStatus } from "../hooks/useMarketStatus";
+import { buyEstimate, quickAmounts, sellEstimate } from "../features/portfolio/trade";
+import { useManualTrading } from "../features/portfolio/useManualTrading";
 
 const MONO = "'IBM Plex Mono', monospace";
 const S = {
@@ -97,11 +98,12 @@ function MarketClosedGate({ status }) {
 function BuyModal({ symbol, price, availableCash, onConfirm, onCancel, loading }) {
   const [mode,     setMode]     = useState("usd");
   const [inputVal, setInputVal] = useState("");
-  const numVal     = parseFloat(inputVal) || 0;
-  const sharesCalc = mode === "usd" && price > 0 ? numVal / price : mode === "shares" ? numVal : null;
-  const costCalc   = mode === "usd" ? numVal : mode === "shares" ? numVal * price : null;
-  const overBudget = costCalc != null && costCalc > availableCash;
-  const valid      = numVal > 0 && !overBudget;
+  const est        = buyEstimate({ mode, value: inputVal, price, cash: availableCash });
+  const numVal     = est.amount;
+  const sharesCalc = est.shares;
+  const costCalc   = est.cost;
+  const overBudget = est.overBudget;
+  const valid      = est.valid;
 
   const handleConfirm = () => {
     if (!valid) return;
@@ -129,7 +131,7 @@ function BuyModal({ symbol, price, availableCash, onConfirm, onCancel, loading }
         </div>
         {mode === "usd" && (
           <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-            {[50, 100, 250, 500].filter(v => v <= availableCash).map(v => (
+            {quickAmounts(availableCash).map(v => (
               <button key={v} onClick={() => setInputVal(String(v))}
                 style={{ flex: 1, padding: "4px 0", borderRadius: 5, border: "1px solid #30363d",
                   background: inputVal === String(v) ? "#21262d" : "transparent",
@@ -190,11 +192,12 @@ function SellModal({ symbol, price, position, onConfirm, onCancel, loading }) {
   const [mode,     setMode]     = useState("all");
   const [inputVal, setInputVal] = useState("");
   const heldShares   = position?.shares ?? 0;
+  const est          = sellEstimate({ mode, value: inputVal, held: heldShares, avgBuy: position?.avg_buy_price, price });
   const numVal       = parseFloat(inputVal) || 0;
-  const sharesToSell = mode === "all" ? heldShares : numVal;
-  const proceeds     = sharesToSell * price;
-  const pnl          = sharesToSell * (price - (position?.avg_buy_price ?? price));
-  const valid        = mode === "all" || (numVal > 0 && numVal <= heldShares);
+  const sharesToSell = est.shares;
+  const proceeds     = est.proceeds;
+  const pnl          = est.pnl;
+  const valid        = est.valid;
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(1,4,9,0.88)",
@@ -261,85 +264,17 @@ function SellModal({ symbol, price, position, onConfirm, onCancel, loading }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function PortfolioTab({ symbol, currentPrice }) {
-  const [overview, setOverview] = useState(null);
-  const [loading,  setLoading]  = useState(true);
-  const [modal,    setModal]    = useState(null);
-  const [trading,  setTrading]  = useState(false);
-  const [result,   setResult]   = useState(null);
-  const [error,    setError]    = useState(null);
+  const [modal, setModal] = useState(null);
+  const t = useManualTrading(symbol, currentPrice);
+  const { loading, error, reload: load, trading, result, summary, hasAgreement,
+          cash: availableCash, position: myPosition, price: livePrice, pnl: livePnl, pnlPct: livePnlPct } = t;
 
   // ── CHANGE 6: consume market status ──────────────────────────────────────
   const { status: marketStatus } = useMarketStatus();
   const canTrade = marketStatus?.trading_allowed ?? false;
 
-  const load = async () => {
-    setLoading(true); setError(null);
-    try { setOverview(await getPortfolioOverview()); }
-    catch { setError("Could not load portfolio"); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { load(); }, [symbol]);
-
-  const summary       = overview?.summary ?? {};
-  const hasAgreement  = summary.agreement_accepted ?? false;
-  const availableCash = summary.available_cash ?? 0;
-
-  const manualPositions = overview?.manual?.positions ?? [];
-  const myPosition      = manualPositions.find(p => p.symbol === symbol.toUpperCase()) ?? null;
-
-  const livePrice  = currentPrice ?? myPosition?.current_price ?? 0;
-  const livePnl    = myPosition && livePrice
-    ? (livePrice - myPosition.avg_buy_price) * myPosition.shares
-    : myPosition?.unrealized_pnl ?? 0;
-  const livePnlPct = myPosition?.avg_buy_price
-    ? ((livePrice - myPosition.avg_buy_price) / myPosition.avg_buy_price) * 100
-    : 0;
-
-  // ── CHANGE 6: surface MARKET_CLOSED 403 detail in error toast ────────────
-  const handleBuy = async (opts) => {
-    setTrading(true);
-    try {
-      const res = await manualBuy(symbol, opts);
-      if (res.status === "executed") {
-        setResult({ type: "ok", msg: "BUY executed — position opened" });
-        await load();
-      } else {
-        setResult({ type: "err", msg: res.reason ?? "Buy failed" });
-      }
-    } catch (e) {
-      const detail = e.detail ?? e;
-      const msg = detail?.code === "MARKET_CLOSED"
-        ? `Market closed — ${detail.message ?? "try again during trading hours"}`
-        : (e.message ?? "Buy failed");
-      setResult({ type: "err", msg });
-    } finally {
-      setTrading(false); setModal(null);
-      setTimeout(() => setResult(null), 5000);
-    }
-  };
-
-  const handleSell = async (shares) => {
-    setTrading(true);
-    try {
-      const res = await manualSell(symbol, shares);
-      if (res.status === "executed") {
-        setResult({ type: "ok", msg: `SELL executed — ${shares ? "partial sell" : "position closed"}` });
-        await load();
-      } else {
-        setResult({ type: "err", msg: res.reason ?? "Sell failed" });
-      }
-    } catch (e) {
-      const detail = e.detail ?? e;
-      const msg = detail?.code === "MARKET_CLOSED"
-        ? `Market closed — ${detail.message ?? "try again during trading hours"}`
-        : (e.message ?? "Sell failed");
-      setResult({ type: "err", msg });
-    } finally {
-      setTrading(false); setModal(null);
-      setTimeout(() => setResult(null), 5000);
-    }
-  };
+  const handleBuy  = async (opts)   => { await t.buy(opts);    setModal(null); };
+  const handleSell = async (shares) => { await t.sell(shares); setModal(null); };
 
   if (loading) return (
     <div style={S.root}>

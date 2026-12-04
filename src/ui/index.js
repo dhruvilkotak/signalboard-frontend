@@ -9,5 +9,6 @@ export { default as RowButton } from "./RowButton";
 export { default as Sheet } from "./Sheet";
 export { default as Skeleton } from "./Skeleton";
 export { default as Sparkline } from "./Sparkline";
+export { default as Toast } from "./Toast";
 export { cx } from "./cx";
 import "./utilities.css";
