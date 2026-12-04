@@ -1,8 +1,7 @@
 // pages/stock/StockSubScreen.jsx — what opens from a stock page row:
 // AI Signal, Your position (buy/sell), all News, Technical, Financials, chart.
-// AI Signal uses the same logic as desktop (useOnDemandSignal) with phone
-// screens; Portfolio is still the desktop panel (restyle next).
-import PortfolioTab from "../../components/PortfolioTab";
+// AI Signal and Your position use the same logic as desktop
+// (useOnDemandSignal, useManualTrading) with phone screens.
 import { tvTechnical } from "../../features/quotes/tradingview";
 import FullScreen from "../../shell/FullScreen";
 import "../../styles/legacy.css";
@@ -10,6 +9,7 @@ import FinancialsPanel from "../live/FinancialsPanel";
 import { ChartControls, ChartFrame } from "./ChartSection";
 import NewsList from "./NewsList";
 import SignalScreen from "./signal/SignalScreen";
+import PositionScreen from "./trade/PositionScreen";
 
 const TITLES = {
   signal: "AI Signal", position: "Your position", news: "News",
@@ -22,7 +22,7 @@ export default function StockSubScreen({ kind, symbol, quote, isAdmin, news, cha
   if (kind === "signal") {
     body = <SignalScreen symbol={symbol} currentPrice={quote?.price} isAdmin={isAdmin} onCancel={onClose} />;
   } else if (kind === "position") {
-    body = <PortfolioTab symbol={symbol} currentPrice={quote?.price} />;
+    body = <PositionScreen symbol={symbol} currentPrice={quote?.price} />;
   } else if (kind === "news") {
     body = <div className="sb-sp__pad"><NewsList symbol={symbol} news={news} /></div>;
   } else if (kind === "technical") {

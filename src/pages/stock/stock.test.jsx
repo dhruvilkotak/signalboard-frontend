@@ -9,7 +9,7 @@ vi.mock("../../features/portfolio/usePosition", async (orig) => ({ ...(await ori
 vi.mock("./signal/SignalScreen", () => ({
   default: ({ symbol }) => { state.signalMounts += 1; return <p>signal panel {symbol} true</p>; },
 }));
-vi.mock("../../components/PortfolioTab", () => ({ default: ({ symbol }) => <p>portfolio panel {symbol}</p> }));
+vi.mock("./trade/PositionScreen", () => ({ default: ({ symbol }) => <p>portfolio panel {symbol}</p> }));
 
 import StockPage from "./StockPage";
 

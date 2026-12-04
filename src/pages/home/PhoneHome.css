@@ -24,14 +24,6 @@
 .sb-home__err { color: var(--sb-amber); }
 
 .sb-home__filters { display: flex; gap: var(--sb-2); margin-bottom: var(--sb-2); }
-.sb-chip {
-  min-height: 32px; padding: 0 var(--sb-4);
-  border: 1px solid var(--sb-line); border-radius: var(--sb-radius-pill);
-  background: transparent; color: var(--sb-muted); cursor: pointer;
-  font: 500 var(--sb-fs-sm)/1 var(--sb-font);
-}
-.sb-chip.is-on { background: var(--sb-text); border-color: var(--sb-text); color: var(--sb-bg); }
-.sb-chip:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: 2px; }
 
 .sb-home__list { list-style: none; margin: 0 calc(-1 * var(--sb-3)); padding: 0; }
 .sb-home__list li + li .sb-wrow { border-top: 1px solid var(--sb-line); }
