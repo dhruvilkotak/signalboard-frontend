@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const pricesState = vi.hoisted(() => ({ current: null }));
 vi.mock("../../features/quotes/usePrices", () => ({ usePrices: () => pricesState.current }));
 vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
+const pfState = vi.hoisted(() => ({ current: { overview: null, loading: false, error: false, reload: async () => {} } }));
+vi.mock("../../features/portfolio/useOverview", () => ({ useOverview: () => pfState.current }));
 vi.mock("../stock/StockPage", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
 
 import PhoneHome from "./PhoneHome";
@@ -15,6 +17,7 @@ const live = (prices) => ({ prices, status: "live", lastUpdate: new Date(2026, 1
 
 describe("PhoneHome", () => {
   beforeEach(() => {
+    pfState.current = { overview: null, loading: false, error: false, reload: vi.fn(async () => {}) };
     pricesState.current = live({
       AAPL: quote("AAPL", "EQUITY", 346.85, -1.17, "Apple Inc."),
       SPY: quote("SPY", "ETF", 739.18, 0.04, "SPDR S&P 500 ETF"),
@@ -106,5 +109,27 @@ describe("PhoneHome", () => {
     render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
     expect(screen.getByRole("status")).toHaveTextContent("Couldn’t update prices · showing");
     expect(screen.getByRole("button", { name: /^AAPL, \$1\.00/ })).toBeInTheDocument();
+  });
+
+  it("portfolio summary on top: total, all time, allocation, your stocks, Auto-trade link", () => {
+    pfState.current = { ...pfState.current, overview: {
+      summary: { total_value: 10660.05, total_deposited: 10000, available_cash: 2335, manual_value: 3469, strategy_value: 4856 },
+      manual: { positions: [{ symbol: "AAPL", shares: 10, avg_buy_price: 300, current_price: 346.85 }] },
+      strategies: {},
+    } };
+    const onNavigate = vi.fn();
+    render(<PhoneHome watchlist={["SPY"]} onAdd={vi.fn()} onNavigate={onNavigate} />);
+    expect(screen.getByText("$10,660.05")).toBeInTheDocument();
+    expect(screen.getByText("+$660.05 (+6.60%)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your stocks" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^AAPL, 10 shares/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /In Auto-trade/ }));
+    expect(onNavigate).toHaveBeenCalledWith("trader");
+  });
+
+  it("refresh reloads prices and portfolio", async () => {
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh prices" }));
+    expect(pfState.current.reload).toHaveBeenCalled();
   });
 });
