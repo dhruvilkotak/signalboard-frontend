@@ -9,7 +9,7 @@ import MorePage from "./MorePage";
 import PhoneHeader from "./PhoneHeader";
 import PhoneShell from "./PhoneShell";
 import PhoneTabBar from "./PhoneTabBar";
-import { desktopTabs, isMoreChild, moreItems, phoneTabFor } from "./nav";
+import { PHONE_TABS, desktopTabs, isMoreChild, moreItems, phoneTabFor } from "./nav";
 
 const auth = (over = {}) => ({
   user: { email: "me@example.com" }, isAdmin: false, idleWarning: false, logout: vi.fn(), ...over,
@@ -20,8 +20,10 @@ describe("nav", () => {
   it("maps pages opened from More to the More tab", () => {
     expect(phoneTabFor("prices")).toBe("prices");
     expect(phoneTabFor("chat")).toBe("chat");
-    for (const p of ["more", "manual", "guide", "admin"]) expect(phoneTabFor(p)).toBe("more");
-    expect(isMoreChild("manual")).toBe(true);
+    expect(phoneTabFor("manual")).toBe("manual");
+    for (const p of ["more", "guide", "admin"]) expect(phoneTabFor(p)).toBe("more");
+    expect(isMoreChild("guide")).toBe(true);
+    expect(isMoreChild("manual")).toBe(false);
     expect(isMoreChild("more")).toBe(false);
   });
 
@@ -34,8 +36,8 @@ describe("nav", () => {
       .toBe("🔒 AI Chat");
   });
 
-  it("every desktop page is reachable on phones (tab bar or More)", () => {
-    const phone = new Set(["prices", "signals", "trader", "chat", ...moreItems({ isAdmin: true }).map((i) => i.id)]);
+  it("every desktop page is reachable on phones (tab bar, header chat or More)", () => {
+    const phone = new Set([...PHONE_TABS.map((t) => t.id), "chat", ...moreItems({ isAdmin: true }).map((i) => i.id)]);
     for (const t of desktopTabs({ isLocked: unlocked, isAdmin: true })) expect(phone.has(t.id)).toBe(true);
   });
 });
@@ -45,16 +47,16 @@ describe("PhoneTabBar", () => {
     const onTab = vi.fn();
     render(<PhoneTabBar active="prices" onTab={onTab} isLocked={unlocked} />);
     const tabs = screen.getAllByRole("button");
-    expect(tabs.map((b) => b.textContent)).toEqual(["Home", "Signals", "Auto", "Chat", "More"]);
+    expect(tabs.map((b) => b.textContent)).toEqual(["Home", "Portfolio", "Signals", "Auto-trade", "More"]);
     expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: "Chat" }));
-    expect(onTab).toHaveBeenCalledWith("chat");
+    fireEvent.click(screen.getByRole("button", { name: "Portfolio" }));
+    expect(onTab).toHaveBeenCalledWith("manual");
   });
 
   it("labels locked tabs and still lets them be tapped (paywall)", () => {
     const onTab = vi.fn();
     render(<PhoneTabBar active="prices" onTab={onTab} isLocked={(f) => f === "autotrader"} />);
-    fireEvent.click(screen.getByRole("button", { name: "Auto (locked)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Auto-trade (locked)" }));
     expect(onTab).toHaveBeenCalledWith("trader");
   });
 });
@@ -80,8 +82,9 @@ describe("MorePage", () => {
   it("lists pages and signs out", () => {
     const a = auth(); const onOpen = vi.fn();
     render(<MorePage auth={a} onOpen={onOpen} />);
-    fireEvent.click(screen.getByText("Manual trades"));
-    expect(onOpen).toHaveBeenCalledWith("manual");
+    fireEvent.click(screen.getByText("Guide"));
+    expect(onOpen).toHaveBeenCalledWith("guide");
+    expect(screen.queryByText("Manual trades")).toBeNull();  // it's a tab now
     expect(screen.queryByText("Admin")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(a.logout).toHaveBeenCalledOnce();
@@ -113,6 +116,25 @@ describe("PhoneShell", () => {
     expect(screen.getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Back to More" }));
     expect(onTab).toHaveBeenCalledWith("more");
+  });
+
+  it("header chat icon opens chat; locked shows a lock and still asks (paywall)", () => {
+    const onTab = vi.fn();
+    const { rerender } = render(<PhoneShell {...base} auth={auth()} tab="prices" onTab={onTab}>x</PhoneShell>);
+    fireEvent.click(screen.getByRole("button", { name: "AI Chat" }));
+    expect(onTab).toHaveBeenCalledWith("chat");
+    rerender(<PhoneShell {...base} isLocked={(f) => f === "ai_chat"} auth={auth()} tab="prices" onTab={onTab}>x</PhoneShell>);
+    expect(screen.getByRole("button", { name: "AI Chat (locked)" })).toBeInTheDocument();
+  });
+
+  it("chat opens full screen without the tab bar and closes back to the last page", () => {
+    const onTab = vi.fn();
+    const { rerender } = render(<PhoneShell {...base} auth={auth()} tab="signals" onTab={onTab}>signals</PhoneShell>);
+    rerender(<PhoneShell {...base} auth={auth()} tab="chat" onTab={onTab}><p>chat body</p></PhoneShell>);
+    expect(screen.getByRole("dialog", { name: "AI Chat" })).toHaveTextContent("chat body");
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
+    expect(onTab).toHaveBeenCalledWith("signals");
   });
 
   it("shows the idle sign-out warning", () => {
