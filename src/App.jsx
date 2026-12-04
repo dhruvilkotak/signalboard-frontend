@@ -24,6 +24,7 @@ import { useIsPhone } from "./hooks/useMediaQuery";
 import DesktopShell  from "./shell/DesktopShell";
 import PhoneShell    from "./shell/PhoneShell";
 import MorePage      from "./shell/MorePage";
+import PhoneHome     from "./pages/home/PhoneHome";
 import { TAB_FEATURE, desktopTabs } from "./shell/nav";
 
 // Wire Firebase auth into api.js immediately — eliminates token race condition
@@ -175,7 +176,9 @@ export default function App() {
       )}
       <BillingReturnNotice />
       <LiquidationNotice />
-      {tab === "prices"  && <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />}
+      {tab === "prices"  && (isPhone
+        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} />
+        : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
       {tab === "signals" && <Signals watchlist={watchlist} />}
       {tab === "manual"  && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}

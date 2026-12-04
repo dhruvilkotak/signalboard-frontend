@@ -1,0 +1,6 @@
+.sb-spark { display: inline-block; flex-shrink: 0; overflow: visible; }
+.sb-spark__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.sb-spark__base { stroke: var(--sb-faint); stroke-width: 1; stroke-dasharray: 1 3; }
+.sb-spark--up   { color: var(--sb-up); }
+.sb-spark--down { color: var(--sb-down); }
+.sb-spark--flat { color: var(--sb-muted); }
