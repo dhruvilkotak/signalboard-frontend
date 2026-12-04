@@ -3,6 +3,10 @@
 // Features: pagination, CSV export, daily P&L summary, balance statement.
 
 import { useState, useMemo } from "react";
+import {
+  TRADE_COLS, TX_COLS, csvName, dailyPnl, downloadCSV, filterTrades, fmtDateTime as fmtDate, fmtDay,
+  parseBuyPrice, toCSV, tradeStats, triggerLabel,
+} from "../features/portfolio/tradeHistory";
 
 const MONO = "'Space Mono', monospace";
 const PAGE_SIZE = 20;
@@ -11,72 +15,9 @@ const PAGE_SIZE = 20;
 const fmt     = (n, d = 2) => (n ?? 0).toFixed(d);
 const sign    = (n) => (n ?? 0) >= 0 ? "+" : "-";
 const pnlCls  = (n) => (n ?? 0) >= 0 ? "up" : "down";
-const fmtDate = (iso) => {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-};
-const fmtDay  = (iso) => iso ? new Date(iso).toLocaleDateString() : "—";
-
-// ── CSV export ────────────────────────────────────────────────────────────────
-function toCSV(rows, columns) {
-  const header = columns.map(c => c.label).join(",");
-  const body   = rows.map(r =>
-    columns.map(c => {
-      const val = c.get(r) ?? "";
-      return typeof val === "string" && val.includes(",") ? `"${val}"` : val;
-    }).join(",")
-  ).join("\n");
-  return `${header}\n${body}`;
-}
-
-function downloadCSV(content, filename) {
-  const blob = new Blob([content], { type: "text/csv" });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement("a");
-  a.href     = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ── Trade columns definition ──────────────────────────────────────────────────
-const TRADE_COLS = [
-  { label: "Date",       get: r => fmtDate(r.timestamp) },
-  { label: "Symbol",     get: r => r.symbol },
-  { label: "Action",     get: r => r.action },
-  { label: "Shares",     get: r => fmt(r.shares, 4) },
-  { label: "Price",      get: r => fmt(r.price) },
-  { label: "Total",      get: r => fmt(r.total) },
-  { label: "P&L",        get: r => r.pnl != null ? fmt(r.pnl) : "" },
-  { label: "P&L %",      get: r => r.pnl_pct != null ? fmt(r.pnl_pct) : "" },
-  { label: "Trigger",    get: r => r.trigger ?? "" },
-  { label: "Balance",    get: r => fmt(r.balance_after) },
-  { label: "Reason",     get: r => r.reason ?? "" },
-];
-
-const TX_COLS = [
-  { label: "Date",           get: r => fmtDay(r.timestamp) },
-  { label: "Type",           get: r => r.type },
-  { label: "Amount",         get: r => fmt(r.amount) },
-  { label: "Balance Before", get: r => fmt(r.balance_before) },
-  { label: "Balance After",  get: r => fmt(r.balance_after) },
-  { label: "Notes",          get: r => r.notes ?? "" },
-];
-
 // ── Daily P&L summary (trades only) ──────────────────────────────────────────
 function DailyPnlSummary({ trades }) {
-  const daily = useMemo(() => {
-    const map = {};
-    trades.forEach(t => {
-      if (t.action !== "SELL" || t.pnl == null) return;
-      const day = fmtDay(t.timestamp);
-      if (!map[day]) map[day] = { day, pnl: 0, trades: 0 };
-      map[day].pnl    = round2(map[day].pnl + (t.pnl ?? 0));
-      map[day].trades += 1;
-    });
-    return Object.values(map).sort((a, b) => new Date(b.day) - new Date(a.day)).slice(0, 10);
-  }, [trades]);
+  const daily = useMemo(() => dailyPnl(trades, 10), [trades]);
 
   if (!daily.length) return null;
 
@@ -182,38 +123,26 @@ export function TradeHistoryTab({ trades }) {
   const [page,   setPage]   = useState(0);
   const [filter, setFilter] = useState("ALL");
 
-  const filtered = useMemo(() => {
-    if (filter === "ALL")  return trades;
-    if (filter === "BUY")  return trades.filter(t => t.action === "BUY");
-    if (filter === "SELL") return trades.filter(t => t.action === "SELL");
-    if (filter === "AUTO") return trades.filter(t => t.trigger === "auto");
-    if (filter === "STOP") return trades.filter(t => ["stop_loss","trailing_stop","hard_stop","sell_signal"].includes(t.trigger));
-    if (filter === "MANUAL") return trades.filter(t => t.trigger === "manual");
-    return trades;
-  }, [trades, filter]);
+  const filtered = useMemo(() => filterTrades(trades, filter), [trades, filter]);
 
   const paginated = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   // Summary stats
-  const sells      = trades.filter(t => t.action === "SELL" && t.pnl != null);
-  const winners    = sells.filter(t => t.pnl >= 0);
-  const totalPnl   = round2(sells.reduce((s, t) => s + (t.pnl ?? 0), 0));
-  const winRate    = sells.length ? Math.round((winners.length / sells.length) * 100) : 0;
-  const avgPnl     = sells.length ? round2(totalPnl / sells.length) : 0;
+  const { closed, winRate, realized: totalPnl, avg: avgPnl } = tradeStats(trades);
 
   const handleExport = () => {
     const csv = toCSV(filtered, TRADE_COLS);
-    downloadCSV(csv, `signalboard_trades_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCSV(csv, csvName("trades"));
   };
 
   return (
     <div>
       {/* Summary stats */}
-      {sells.length > 0 && (
+      {closed > 0 && (
         <div className="summary-grid" style={{ marginBottom: 14 }}>
           {[
             { label: "Total Trades",  value: String(trades.length),            className: "muted" },
-            { label: "Closed",        value: String(sells.length),             className: "muted" },
+            { label: "Closed",        value: String(closed),             className: "muted" },
             { label: "Win Rate",      value: `${winRate}%`,                    className: winRate >= 50 ? "up" : "down" },
             { label: "Realized P&L",  value: `${sign(totalPnl)}$${fmt(Math.abs(totalPnl))}`, className: pnlCls(totalPnl) },
             { label: "Avg P&L/Trade", value: `${sign(avgPnl)}$${fmt(Math.abs(avgPnl))}`,     className: pnlCls(avgPnl) },
@@ -260,25 +189,6 @@ export function TradeHistoryTab({ trades }) {
 }
 
 // ── Single trade row ──────────────────────────────────────────────────────────
-// Parse buy price from reason string e.g. "...bought $85.69..."
-function parseBuyPrice(reason) {
-  if (!reason) return null;
-  const m = reason.match(/bought \$?([\d.]+)/i);
-  return m ? parseFloat(m[1]) : null;
-}
-
-function triggerLabel(trigger) {
-  switch (trigger) {
-    case "trailing_stop": return "② Trailing stop";
-    case "hard_stop":     return "③ Hard stop-loss";
-    case "sell_signal":   return "① SELL signal";
-    case "stop_strategy": return "■ Strategy stopped";
-    case "auto":          return "auto";
-    case "manual":        return "manual";
-    default:              return trigger ?? "auto";
-  }
-}
-
 function TradeRow({ t }) {
   const [open, setOpen] = useState(false);
   const isBuy    = t.action === "BUY";
@@ -444,7 +354,7 @@ export function TransactionHistoryTab({ transactions, wallet }) {
 
   const handleExport = () => {
     const csv = toCSV(filtered, TX_COLS);
-    downloadCSV(csv, `signalboard_transactions_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCSV(csv, csvName("transactions"));
   };
 
   return (
@@ -504,4 +414,3 @@ function TxRow({ t }) {
 }
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
-function round2(n) { return Math.round(n * 100) / 100; }
