@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const pricesState = vi.hoisted(() => ({ current: null }));
 vi.mock("../../features/quotes/usePrices", () => ({ usePrices: () => pricesState.current }));
 vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
-vi.mock("../../components/SearchBar", () => ({ default: () => <input aria-label="Search" /> }));
 vi.mock("../live/StockDetail", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
 
 import PhoneHome from "./PhoneHome";
@@ -44,7 +43,7 @@ describe("PhoneHome", () => {
     render(<PhoneHome watchlist={["AAPL", "SPY"]} onAdd={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: /^AAPL/ }));
     expect(screen.getByRole("dialog", { name: "AAPL" })).toHaveTextContent("detail for AAPL");
-    fireEvent.click(screen.getByRole("button", { name: "Back to watchlist" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -64,6 +63,34 @@ describe("PhoneHome", () => {
   it("empty watchlist", () => {
     render(<PhoneHome watchlist={[]} onAdd={vi.fn()} />);
     expect(screen.getByText("Your watchlist is empty")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Search to add" }));
+    expect(screen.getByRole("dialog", { name: "Search" })).toBeInTheDocument();
+  });
+
+  it("search button opens search; closing returns", () => {
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Search stocks, ETFs, crypto/ }));
+    expect(screen.getByRole("searchbox", { name: "Search by name or symbol" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Close search" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("Edit removes stocks with touch", () => {
+    const onRemove = vi.fn();
+    render(<PhoneHome watchlist={["AAPL", "SPY"]} onAdd={vi.fn()} onRemove={onRemove} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const sheet = screen.getByRole("dialog", { name: "Edit watchlist" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Remove SPY" }));
+    expect(onRemove).toHaveBeenCalledWith("SPY");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog", { name: "Edit watchlist" })).toBeNull();
+  });
+
+  it("stocks in the watchlist don't offer + Watch", () => {
+    render(<PhoneHome watchlist={["AAPL"]} onAdd={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /^AAPL/ }));
+    expect(screen.queryByRole("button", { name: "+ Watch" })).toBeNull();
   });
 
   it("first load failed: error with retry", () => {

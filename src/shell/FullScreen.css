@@ -23,3 +23,4 @@
 }
 .sb-full__head--back { justify-content: flex-start; gap: var(--sb-1); padding-left: var(--sb-1); }
 .sb-full__body--flush { padding: 0 0 var(--sb-safe-bottom); }
+.sb-full__action { margin-left: auto; padding-right: var(--sb-2); }

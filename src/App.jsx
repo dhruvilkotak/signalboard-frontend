@@ -177,7 +177,7 @@ export default function App() {
       <BillingReturnNotice />
       <LiquidationNotice />
       {tab === "prices"  && (isPhone
-        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} />
+        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} />
         : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
       {tab === "signals" && <Signals watchlist={watchlist} />}
       {tab === "manual"  && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
