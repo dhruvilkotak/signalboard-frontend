@@ -1,12 +1,15 @@
 // pages/home/PhoneHome.jsx — Home on phones: your watchlist.
 // Tapping a stock opens it full screen (StockDetail, same as desktop).
 // Search opens full screen; Edit removes stocks.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
+import { heldSymbols, holdings as toHoldings, portfolioSummary } from "../../features/portfolio/summary";
+import { useOverview } from "../../features/portfolio/useOverview";
 import { usePrices } from "../../features/quotes/usePrices";
 import { FILTERS, breadth, filterSymbols } from "../../features/quotes/watchlist";
 import { Button, cx } from "../../ui";
 import EditWatchlist from "./EditWatchlist";
+import PortfolioSummary from "./PortfolioSummary";
 import SearchScreen, { WATCHLIST_LIMIT } from "./SearchScreen";
 import StockScreen from "./StockScreen";
 import WatchRow from "./WatchRow";
@@ -14,8 +17,12 @@ import "./PhoneHome.css";
 
 const time = (d) => d?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-export default function PhoneHome({ watchlist, onAdd, onRemove }) {
-  const { prices, status, lastUpdate, refresh } = usePrices(watchlist);
+export default function PhoneHome({ watchlist, onAdd, onRemove, onNavigate }) {
+  const pf = useOverview();
+  const held = heldSymbols(pf.overview);
+  const symbols = useMemo(() => [...new Set([...watchlist, ...held])], [watchlist.join(","), held.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { prices, status, lastUpdate, refresh } = usePrices(symbols);
+  const sum = portfolioSummary(pf.overview, prices);
   const [filter, setFilter] = useState("ALL");
   const [open, setOpen] = useState(null);         // symbol shown full screen
   const [searching, setSearching] = useState(false);
@@ -28,11 +35,14 @@ export default function PhoneHome({ watchlist, onAdd, onRemove }) {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    try { await refresh(); } finally { setRefreshing(false); }
+    try { await Promise.all([refresh(), pf.reload()]); } finally { setRefreshing(false); }
   };
 
   return (
-    <section className="sb-home" aria-label="Watchlist">
+    <section className="sb-home" aria-label="Home">
+      <PortfolioSummary sum={sum} holdings={toHoldings(pf.overview, prices)} loading={pf.loading} error={pf.error}
+                        onOpenStock={setOpen} onOpenAuto={() => onNavigate?.("trader")} />
+
       <button type="button" className="sb-home__search" onClick={() => setSearching(true)}>
         <Search size={18} aria-hidden /> Search stocks, ETFs, crypto
       </button>
