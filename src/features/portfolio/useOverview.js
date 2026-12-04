@@ -1,9 +1,13 @@
-// features/portfolio/useOverview.js — /api/portfolio/overview, refreshed
-// every minute (same pace as prices) and on demand.
+// features/portfolio/useOverview.js — /api/portfolio/overview.
+// Each load costs ~7–15 Firestore reads, so it refreshes every 5 minutes
+// while the app is visible (paused in the background), on return to the app,
+// and on demand (refresh button, after a trade). Day-to-day price moves come
+// from live quotes, so nothing on screen waits on this.
 import { useCallback, useEffect, useState } from "react";
+import { usePolling } from "../../hooks/usePolling";
 import { getPortfolioOverview } from "../../lib/api";
 
-export const OVERVIEW_POLL_MS = 60_000;
+export const OVERVIEW_POLL_MS = 5 * 60_000;
 
 export function useOverview({ poll = true } = {}) {
   const [overview, setOverview] = useState(null);
@@ -17,12 +21,8 @@ export function useOverview({ poll = true } = {}) {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => {
-    load();
-    if (!poll) return undefined;
-    const id = setInterval(load, OVERVIEW_POLL_MS);
-    return () => clearInterval(id);
-  }, [load, poll]);
+  usePolling(load, OVERVIEW_POLL_MS, { enabled: poll });
+  useEffect(() => { if (!poll) load(); }, [load, poll]);   // one-off load
 
   return { overview, loading, error, reload: load };
 }

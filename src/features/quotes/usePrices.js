@@ -1,8 +1,9 @@
 // features/quotes/usePrices.js — watchlist quotes from /api/quote/batch.
-// Polls every 60 s; `refresh()` fetches now. Moved out of LiveDashboard.jsx.
+// Polls every 60 s while visible (paused in the background); `refresh()` fetches now. Moved out of LiveDashboard.jsx.
 //
 // status: "loading" (nothing yet) | "live" (last fetch worked) | "error"
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { usePolling } from "../../hooks/usePolling";
 
 const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 export const POLL_MS = 60_000;
@@ -38,11 +39,8 @@ export function usePrices(watchlist) {
     }
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    fetchAll();
-    const iv = setInterval(fetchAll, POLL_MS);
-    return () => clearInterval(iv);
-  }, [fetchAll]);
+  // Every minute while the app is on screen; paused in the background.
+  usePolling(fetchAll, POLL_MS, { key });
 
   return { prices, status, lastUpdate, refresh: fetchAll };
 }
