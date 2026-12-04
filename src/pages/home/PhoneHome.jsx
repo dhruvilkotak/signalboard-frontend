@@ -1,25 +1,25 @@
 // pages/home/PhoneHome.jsx — Home on phones: your watchlist.
 // Tapping a stock opens it full screen (StockDetail, same as desktop).
-// Search/add stays the existing SearchBar until the search screen lands.
+// Search opens full screen; Edit removes stocks.
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
-import SearchBar from "../../components/SearchBar";
-import { useAuthContext } from "../../App";
+import { RefreshCw, Search } from "lucide-react";
 import { usePrices } from "../../features/quotes/usePrices";
 import { FILTERS, breadth, filterSymbols } from "../../features/quotes/watchlist";
-import FullScreen from "../../shell/FullScreen";
 import { Button, cx } from "../../ui";
-import StockDetail from "../live/StockDetail";
+import EditWatchlist from "./EditWatchlist";
+import SearchScreen, { WATCHLIST_LIMIT } from "./SearchScreen";
+import StockScreen from "./StockScreen";
 import WatchRow from "./WatchRow";
 import "./PhoneHome.css";
 
 const time = (d) => d?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-export default function PhoneHome({ watchlist, onAdd }) {
-  const { isAdmin } = useAuthContext();
+export default function PhoneHome({ watchlist, onAdd, onRemove }) {
   const { prices, status, lastUpdate, refresh } = usePrices(watchlist);
   const [filter, setFilter] = useState("ALL");
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(null);         // symbol shown full screen
+  const [searching, setSearching] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const shown = filterSymbols(watchlist, prices, filter);
@@ -33,18 +33,23 @@ export default function PhoneHome({ watchlist, onAdd }) {
 
   return (
     <section className="sb-home" aria-label="Watchlist">
-      <div className="sb-home__search">
-        <SearchBar watchlist={watchlist} onAdd={onAdd} limit={50} />
-      </div>
+      <button type="button" className="sb-home__search" onClick={() => setSearching(true)}>
+        <Search size={18} aria-hidden /> Search stocks, ETFs, crypto
+      </button>
 
       <div className="sb-home__head">
         <h1 className="sb-home__title">
           Watchlist <span className="sb-home__count">{watchlist.length}</span>
         </h1>
-        <button type="button" className="sb-home__refresh" onClick={onRefresh}
-                aria-label="Refresh prices" disabled={refreshing}>
-          <RefreshCw size={18} className={cx(refreshing && "sb-spin")} aria-hidden />
-        </button>
+        <span className="sb-home__actions">
+          {watchlist.length > 0 && (
+            <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>Edit</Button>
+          )}
+          <button type="button" className="sb-home__refresh" onClick={onRefresh}
+                  aria-label="Refresh prices" disabled={refreshing}>
+            <RefreshCw size={18} className={cx(refreshing && "sb-spin")} aria-hidden />
+          </button>
+        </span>
       </div>
 
       <p className="sb-home__meta" role="status">
@@ -69,7 +74,8 @@ export default function PhoneHome({ watchlist, onAdd }) {
       {watchlist.length === 0 ? (
         <div className="sb-home__empty">
           <p className="sb-home__empty-title">Your watchlist is empty</p>
-          <p>Search above to add stocks and ETFs. You can track up to 50.</p>
+          <p>Add stocks and ETFs to follow their prices. You can track up to {WATCHLIST_LIMIT}.</p>
+          <Button onClick={() => setSearching(true)}>Search to add</Button>
         </div>
       ) : failedFirst ? (
         <div className="sb-home__empty">
@@ -89,11 +95,21 @@ export default function PhoneHome({ watchlist, onAdd }) {
 
       <p className="sb-home__foot">Prices from Yahoo Finance, refreshed every minute. May be delayed.</p>
 
-      {open && (
-        <FullScreen title={open} back flush onClose={() => setOpen(null)} closeLabel="Back to watchlist">
-          <StockDetail symbol={open} price={prices[open]} isAdmin={isAdmin} />
-        </FullScreen>
+      {searching && (
+        <SearchScreen watchlist={watchlist} onAdd={onAdd} onOpen={setOpen} onClose={() => setSearching(false)} />
       )}
+      {open && (
+        <StockScreen
+          symbol={open}
+          quote={prices[open]}
+          inWatchlist={watchlist.includes(open)}
+          canAdd={watchlist.length < WATCHLIST_LIMIT}
+          onAdd={onAdd}
+          onClose={() => setOpen(null)}
+        />
+      )}
+      <EditWatchlist open={editing} watchlist={watchlist} prices={prices}
+                     onRemove={onRemove} onClose={() => setEditing(false)} />
     </section>
   );
 }
