@@ -1,5 +1,5 @@
 // shell/nav.js — which pages exist and where they sit in each layout.
-import { BookOpen, Bot, Briefcase, Home, Menu, MessageCircle, Settings, Sparkles } from "lucide-react";
+import { BookOpen, Briefcase, Home, Menu, Repeat2, Settings, Sparkles } from "lucide-react";
 
 // Pages that need a plan feature. Locked ones open the paywall instead.
 export const TAB_FEATURE = { signals: "ai_signals", chat: "ai_chat", trader: "autotrader" };
@@ -18,25 +18,24 @@ export function desktopTabs({ isLocked, isAdmin }) {
   ];
 }
 
-// Phone: bottom tab bar.
+// Phone: bottom tab bar. AI Chat lives in the header (see PhoneHeader).
 export const PHONE_TABS = [
-  { id: "prices",  label: "Home",    Icon: Home },
-  { id: "signals", label: "Signals", Icon: Sparkles,      feature: "ai_signals" },
-  { id: "trader",  label: "Auto",    Icon: Bot,           feature: "autotrader" },
-  { id: "chat",    label: "Chat",    Icon: MessageCircle, feature: "ai_chat" },
-  { id: "more",    label: "More",    Icon: Menu },
+  { id: "prices",  label: "Home",       Icon: Home },
+  { id: "manual",  label: "Portfolio",  Icon: Briefcase },
+  { id: "signals", label: "Signals",    Icon: Sparkles, feature: "ai_signals" },
+  { id: "trader",  label: "Auto-trade", Icon: Repeat2,  feature: "autotrader" },
+  { id: "more",    label: "More",       Icon: Menu },
 ];
 
 // Phone: pages reached from the More screen.
 export function moreItems({ isAdmin }) {
   return [
-    { id: "manual", label: "Manual trades", hint: "Your paper portfolio, buy and sell", Icon: Briefcase },
     { id: "guide",  label: "Guide",         hint: "How SignalBoard works",            Icon: BookOpen },
     ...(isAdmin ? [{ id: "admin", label: "Admin", hint: "Users, tickers, settings", Icon: Settings }] : []),
   ];
 }
 
-const MORE_PAGES = new Set(["more", "manual", "guide", "admin"]);
+const MORE_PAGES = new Set(["more", "guide", "admin"]);
 
 /** Which bottom tab is highlighted for the open page. */
 export const phoneTabFor = (page) => (MORE_PAGES.has(page) ? "more" : page);

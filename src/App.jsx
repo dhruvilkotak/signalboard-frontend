@@ -179,7 +179,7 @@ export default function App() {
       {tab === "signals" && <Signals watchlist={watchlist} />}
       {tab === "manual"  && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
-      {tab === "chat"    && <Chat watchlist={watchlist} />}
+      {tab === "chat"    && <Chat watchlist={watchlist} fill={isPhone} />}
       {tab === "guide"   && <UserGuide />}
       {tab === "more"    && <MorePage auth={auth} onOpen={handleTabChange} />}
       {tab === "admin"   && auth.isAdmin && AdminPage && <AdminPage />}

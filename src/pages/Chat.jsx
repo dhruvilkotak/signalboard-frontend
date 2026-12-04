@@ -134,7 +134,7 @@ function inlineFormat(text) {
   return parts.length > 0 ? parts : text;
 }
 
-export default function Chat({ watchlist = [] }) {
+export default function Chat({ watchlist = [], fill = false }) {
   const [messages, setMessages] = useState([{
     role: "assistant",
     content: "Ask me anything about your stocks, ETFs, or trading signals. I'll give you a concise, data-backed answer.",
@@ -187,7 +187,8 @@ export default function Chat({ watchlist = [] }) {
   return (
     <div style={{
       display: "flex", flexDirection: "column",
-      height: "calc(100vh - 100px)",
+      // fill: phone full-screen chat sizes it; desktop keeps the old height
+      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 100px)" }),
       maxWidth: 900, margin: "0 auto", width: "100%",
     }}>
       {/* Context selector */}
