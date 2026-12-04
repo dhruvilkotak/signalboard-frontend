@@ -61,3 +61,27 @@ export default function NewsTab({ symbol }) {
     </div>
   );
 }
+
+const s = {
+  wrap:     { height:"100%", overflowY:"auto", background:"#0d1117" },
+  header:   { display:"flex", alignItems:"center", justifyContent:"space-between",
+              padding:"14px 16px 10px", borderBottom:"1px solid #21262d",
+              position:"sticky", top:0, background:"#0d1117", zIndex:1 },
+  title:    { fontSize:15, fontWeight:700, color:"#e6edf3" },
+  count:    { fontSize:12, color:"#8b949e", background:"#21262d",
+              padding:"2px 8px", borderRadius:10 },
+  list:     { padding:"8px 12px", display:"flex", flexDirection:"column", gap:8 },
+  card:     { display:"block", textDecoration:"none", background:"#161b22",
+              border:"1px solid #30363d", borderRadius:8, padding:"12px 14px",
+              transition:"border-color 0.15s" },
+  cardTop:  { display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 },
+  source:   { fontSize:11, color:"#58a6ff", fontWeight:600,
+              textTransform:"uppercase", letterSpacing:"0.03em" },
+  time:     { fontSize:11, color:"#6e7681" },
+  headline: { fontSize:13, fontWeight:600, color:"#e6edf3", lineHeight:1.5, margin:"0 0 6px" },
+  summary:  { fontSize:12, color:"#8b949e", lineHeight:1.5, margin:"0 0 8px" },
+  readMore: { fontSize:11, color:"#58a6ff" },
+  center:   { height:"100%", display:"flex", flexDirection:"column",
+              alignItems:"center", justifyContent:"center", gap:8, padding:"2rem" },
+  muted:    { fontSize:13, color:"#8b949e", textAlign:"center" },
+};
