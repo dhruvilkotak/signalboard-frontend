@@ -26,3 +26,10 @@
   border: 0; background: none; color: var(--sb-brand); cursor: pointer;
   font: 500 var(--sb-fs-md)/1 var(--sb-font);
 }
+
+/* Chat tab: whole screen fixed, page fills the space above the tab bar */
+.sb-pshell.is-fixed { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.sb-pshell.is-fixed .sb-pshell__main {
+  display: flex; flex-direction: column; min-height: 0;
+  padding-bottom: calc(56px + var(--sb-safe-bottom) + var(--sb-2));
+}

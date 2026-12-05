@@ -1,22 +1,18 @@
-// pages/portfolio/PortfolioChart.jsx — header numbers + account-value line +
+// pages/portfolio/PortfolioChart.jsx — total + today's change, account-value line +
 // range chips. While you drag, the numbers show that day instead.
 import { useState } from "react";
 import { usePortfolioHistory } from "../../features/portfolio/usePortfolioHistory";
-import { prettyDate, rangeChange, visibleRanges, withLivePoint } from "../../features/portfolio/valueHistory";
+import { prettyDate, visibleRanges, withLivePoint } from "../../features/portfolio/valueHistory";
 import { money } from "../../lib/format";
 import { Change, Skeleton, cx } from "../../ui";
 import ValueChart from "./ValueChart";
 import "./PortfolioChart.css";
 
-const RANGE_WORDS = { "1W": "Past week", "1M": "Past month", "3M": "Past 3 months", YTD: "This year",
-                      "1Y": "Past year", "5Y": "Past 5 years", ALL: "All time" };
-
-export default function PortfolioChart({ total, deposits, allTime, allTimePct, historySince }) {
+export default function PortfolioChart({ total, deposits, today, todayPct, historySince }) {
   const [range, setRange] = useState("1M");
   const [scrub, setScrub] = useState(null);
   const hist = usePortfolioHistory(range);
   const points = withLivePoint(hist.points, { value: total, deposits });
-  const change = rangeChange(points);
   const at = scrub != null ? points[scrub] : null;
 
   return (
@@ -27,13 +23,8 @@ export default function PortfolioChart({ total, deposits, allTime, allTimePct, h
           <Change amount={at.value - at.deposits} pct={at.deposits ? ((at.value - at.deposits) / at.deposits) * 100 : 0} />
           {" "}<span>{at.live ? "Now" : prettyDate(at.date)} · vs. deposits</span>
         </p>
-      ) : (
-        <>
-          <p className="sb-pt__line"><Change amount={allTime} pct={allTimePct} /> <span>All time</span></p>
-          {change && range !== "ALL" && (
-            <p className="sb-pt__line"><Change amount={change.amount} pct={change.pct} /> <span>{RANGE_WORDS[range]}</span></p>
-          )}
-        </>
+      ) : today != null && (
+        <p className="sb-pt__line"><Change amount={today} pct={todayPct} /> <span>Today</span></p>
       )}
 
       <div className="sb-pc__chart">

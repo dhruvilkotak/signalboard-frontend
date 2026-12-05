@@ -1,19 +1,7 @@
 // pages/portfolio/PortfolioParts.jsx — building blocks of the phone
-// Portfolio page: money split, open positions, history stats.
+// portfolio screens: position rows (Home) and history stats (Trades).
 import { money, signedMoney } from "../../lib/format";
 import { Change } from "../../ui";
-
-export function MoneySplit({ sum, deposited }) {
-  const cells = [["Cash", sum.cash], ["Your stocks", sum.stocks], ["Auto-trade", sum.auto]];
-  return (
-    <>
-      <dl className="sb-pt__split">
-        {cells.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{money(v)}</dd></div>)}
-      </dl>
-      <p className="sb-pt__muted sb-pt__small">Deposited {money(deposited)} · paper money only</p>
-    </>
-  );
-}
 
 export function PositionRow({ p, price, onOpen }) {
   const live = price ?? p.current_price ?? p.avg_buy_price ?? 0;

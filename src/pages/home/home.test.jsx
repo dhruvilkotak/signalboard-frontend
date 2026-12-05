@@ -6,6 +6,7 @@ vi.mock("../../features/quotes/usePrices", () => ({ usePrices: () => pricesState
 vi.mock("../../App", () => ({ useAuthContext: () => ({ isAdmin: false }) }));
 const pfState = vi.hoisted(() => ({ current: { overview: null, loading: false, error: false, reload: async () => {} } }));
 vi.mock("../../features/portfolio/useOverview", () => ({ useOverview: () => pfState.current }));
+vi.mock("../portfolio/PortfolioChart", () => ({ default: ({ total }) => <p>chart {total}</p> }));
 vi.mock("../stock/StockPage", () => ({ default: ({ symbol }) => <p>detail for {symbol}</p> }));
 
 import PhoneHome from "./PhoneHome";
@@ -111,20 +112,19 @@ describe("PhoneHome", () => {
     expect(screen.getByRole("button", { name: /^AAPL, \$1\.00/ })).toBeInTheDocument();
   });
 
-  it("portfolio summary on top: total, all time, allocation, your stocks, Auto-trade link", () => {
+  it("search first, then portfolio (chart, split, your stocks), then watchlist; no Auto-trade row", () => {
     pfState.current = { ...pfState.current, overview: {
-      summary: { total_value: 10660.05, total_deposited: 10000, available_cash: 2335, manual_value: 3469, strategy_value: 4856 },
-      manual: { positions: [{ symbol: "AAPL", shares: 10, avg_buy_price: 300, current_price: 346.85 }] },
-      strategies: {},
+      summary: { total_value: 10660.05, total_deposited: 10000, available_cash: 2335 },
+      manual: { positions: [{ symbol: "AAPL", shares: 10, avg_buy_price: 300, current_price: 346.85 }] },   // 3468.50
+      strategies: { momentum: { allocation: { cash_in_strategy: 4856.55 }, positions: [] } },
     } };
-    const onNavigate = vi.fn();
-    render(<PhoneHome watchlist={["SPY"]} onAdd={vi.fn()} onNavigate={onNavigate} />);
-    expect(screen.getByText("$10,660.05")).toBeInTheDocument();
-    expect(screen.getByText("+$660.05 (+6.60%)")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Your stocks" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^AAPL, 10 shares/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /In Auto-trade/ }));
-    expect(onNavigate).toHaveBeenCalledWith("trader");
+    render(<PhoneHome watchlist={["SPY"]} onAdd={vi.fn()} />);
+    const order = [...document.querySelectorAll(".sb-home__search, .sb-hp, .sb-home__title")].map((e) => e.className);
+    expect(order).toEqual(["sb-home__search", "sb-hp", "sb-home__title"]);
+    expect(screen.getByText("chart 10660.05")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Your stocks/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^AAPL, \$3,468\.50/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /In Auto-trade/ })).toBeNull();
   });
 
   it("refresh reloads prices and portfolio", async () => {

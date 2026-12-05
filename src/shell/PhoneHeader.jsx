@@ -1,10 +1,10 @@
 // shell/PhoneHeader.jsx — compact top bar on phones:
-// logo · portfolio value (opens your portfolio) · AI chat · live-feed dot.
-import { Lock, MessageCircle } from "lucide-react";
+// logo · portfolio value (goes to Home) · feed dot
+// (green live, grey market closed, red offline).
 import { money } from "../lib/format";
 import "./PhoneHeader.css";
 
-export default function PhoneHeader({ portfolioValue, connected, onOpenPortfolio, onOpenChat, chatLocked }) {
+export default function PhoneHeader({ portfolioValue, feed = { state: "offline", label: "Offline", aria: "Live prices offline" }, onOpenPortfolio }) {
   return (
     <header className="sb-phead">
       <span className="sb-phead__logo">SignalBoard</span>
@@ -15,22 +15,11 @@ export default function PhoneHeader({ portfolioValue, connected, onOpenPortfolio
             <span className="sb-phead__paper">Paper</span>
           </button>
         )}
-        {onOpenChat && (
-          <button
-            type="button"
-            className="sb-phead__icon"
-            onClick={onOpenChat}
-            aria-label={chatLocked ? "AI Chat (locked)" : "AI Chat"}
-          >
-            <MessageCircle size={20} aria-hidden />
-            {chatLocked && <Lock className="sb-phead__lock" size={10} strokeWidth={2.6} aria-hidden />}
-          </button>
-        )}
         <span
-          className={connected ? "sb-phead__dot is-live" : "sb-phead__dot"}
+          className={`sb-phead__dot is-${feed.state}`}
           role="status"
-          aria-label={connected ? "Live prices connected" : "Live prices offline"}
-          title={connected ? "Live" : "Offline"}
+          aria-label={feed.aria}
+          title={feed.label}
         />
       </div>
     </header>

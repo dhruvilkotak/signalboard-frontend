@@ -2,7 +2,7 @@
 // Moved out of App.jsx as-is: same markup, same styles, same behaviour.
 import PlanChips from "./PlanChips";
 
-export default function DesktopShell({ auth, portfolioValue, connected, tabs, tab, onTab, onOpenPortfolio, children }) {
+export default function DesktopShell({ auth, portfolioValue, feed, tabs, tab, onTab, onOpenPortfolio, children }) {
   const tv    = portfolioValue?.total_value    ?? 0;
   const avail = portfolioValue?.available_cash ?? 0;
 
@@ -25,7 +25,7 @@ export default function DesktopShell({ auth, portfolioValue, connected, tabs, ta
             </button>
           )}
           <PlanChips />
-          <span style={wsStatus}>{connected ? "🟢 Live" : "🔴 Offline"}</span>
+          <span style={wsStatus} title={feed.aria}>{feed.emoji} {feed.label}</span>
           {auth.idleWarning && (
             <span style={{ fontSize:11, color:"#f0a000", background:"#f0a00015", border:"1px solid #f0a00040", borderRadius:4, padding:"2px 8px" }}>
               ⏱ Signing out in 5 min

@@ -9,7 +9,8 @@ import MorePage from "./MorePage";
 import PhoneHeader from "./PhoneHeader";
 import PhoneShell from "./PhoneShell";
 import PhoneTabBar from "./PhoneTabBar";
-import { PHONE_TABS, desktopTabs, isMoreChild, moreItems, phoneTabFor } from "./nav";
+import { PHONE_PAGE_FOR, PHONE_TABS, desktopTabs, isMoreChild, moreItems, phoneTabFor } from "./nav";
+import { feedStatus } from "./feedStatus";
 
 const auth = (over = {}) => ({
   user: { email: "me@example.com" }, isAdmin: false, idleWarning: false, logout: vi.fn(), ...over,
@@ -36,9 +37,11 @@ describe("nav", () => {
       .toBe("🔒 AI Chat");
   });
 
-  it("every desktop page is reachable on phones (tab bar, header chat or More)", () => {
-    const phone = new Set([...PHONE_TABS.map((t) => t.id), "chat", ...moreItems({ isAdmin: true }).map((i) => i.id)]);
-    for (const t of desktopTabs({ isLocked: unlocked, isAdmin: true })) expect(phone.has(t.id)).toBe(true);
+  it("every desktop page is reachable on phones (tab bar, More, or merged into another page)", () => {
+    const phone = new Set([...PHONE_TABS.map((t) => t.id), ...moreItems({ isAdmin: true }).map((i) => i.id)]);
+    for (const t of desktopTabs({ isLocked: unlocked, isAdmin: true })) {
+      expect(phone.has(t.id) || phone.has(PHONE_PAGE_FOR[t.id])).toBe(true);
+    }
   });
 });
 
@@ -47,10 +50,10 @@ describe("PhoneTabBar", () => {
     const onTab = vi.fn();
     render(<PhoneTabBar active="prices" onTab={onTab} isLocked={unlocked} />);
     const tabs = screen.getAllByRole("button");
-    expect(tabs.map((b) => b.textContent)).toEqual(["Home", "Portfolio", "Signals", "Auto-trade", "More"]);
+    expect(tabs.map((b) => b.textContent)).toEqual(["Home", "Signals", "Auto-trade", "Chat", "More"]);
     expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: "Portfolio" }));
-    expect(onTab).toHaveBeenCalledWith("manual");
+    fireEvent.click(screen.getByRole("button", { name: "Chat" }));
+    expect(onTab).toHaveBeenCalledWith("chat");
   });
 
   it("labels locked tabs and still lets them be tapped (paywall)", () => {
@@ -64,7 +67,7 @@ describe("PhoneTabBar", () => {
 describe("PhoneHeader", () => {
   it("shows portfolio value and opens the portfolio", () => {
     const open = vi.fn();
-    render(<PhoneHeader portfolioValue={{ total_value: 10660.05 }} connected onOpenPortfolio={open} />);
+    render(<PhoneHeader portfolioValue={{ total_value: 10660.05 }} feed={feedStatus({ connected: true })} onOpenPortfolio={open} />);
     fireEvent.click(screen.getByRole("button", { name: "Open your portfolio" }));
     expect(screen.getByText("$10,660.05")).toBeInTheDocument();
     expect(open).toHaveBeenCalledOnce();
@@ -72,9 +75,14 @@ describe("PhoneHeader", () => {
   });
 
   it("hides the value until it loads and shows offline", () => {
-    render(<PhoneHeader portfolioValue={null} connected={false} />);
+    render(<PhoneHeader portfolioValue={null} feed={feedStatus({ connected: false, marketClosed: false })} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("status", { name: "Live prices offline" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Live prices offline" })).toHaveClass("is-offline");
+  });
+
+  it("market closed is grey, not 'offline'", () => {
+    render(<PhoneHeader portfolioValue={null} feed={feedStatus({ connected: false, marketClosed: true })} />);
+    expect(screen.getByRole("status", { name: /Market closed/ })).toHaveClass("is-closed");
   });
 });
 
@@ -82,9 +90,10 @@ describe("MorePage", () => {
   it("lists pages and signs out", () => {
     const a = auth(); const onOpen = vi.fn();
     render(<MorePage auth={a} onOpen={onOpen} />);
+    fireEvent.click(screen.getByText("Trades"));
+    expect(onOpen).toHaveBeenCalledWith("trades");
     fireEvent.click(screen.getByText("Guide"));
     expect(onOpen).toHaveBeenCalledWith("guide");
-    expect(screen.queryByText("Manual trades")).toBeNull();  // it's a tab now
     expect(screen.queryByText("Admin")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(a.logout).toHaveBeenCalledOnce();
@@ -100,7 +109,7 @@ describe("MorePage", () => {
 });
 
 describe("PhoneShell", () => {
-  const base = { portfolioValue: null, connected: true, isLocked: unlocked, onOpenPortfolio: vi.fn() };
+  const base = { portfolioValue: null, feed: feedStatus({ connected: true }), isLocked: unlocked, onOpenPortfolio: vi.fn() };
 
   it("renders the page, plan chips and tab bar", () => {
     render(<PhoneShell {...base} auth={auth()} tab="prices" onTab={vi.fn()}><p>page body</p></PhoneShell>);
@@ -118,23 +127,20 @@ describe("PhoneShell", () => {
     expect(onTab).toHaveBeenCalledWith("more");
   });
 
-  it("header chat icon opens chat; locked shows a lock and still asks (paywall)", () => {
-    const onTab = vi.fn();
-    const { rerender } = render(<PhoneShell {...base} auth={auth()} tab="prices" onTab={onTab}>x</PhoneShell>);
-    fireEvent.click(screen.getByRole("button", { name: "AI Chat" }));
-    expect(onTab).toHaveBeenCalledWith("chat");
-    rerender(<PhoneShell {...base} isLocked={(f) => f === "ai_chat"} auth={auth()} tab="prices" onTab={onTab}>x</PhoneShell>);
-    expect(screen.getByRole("button", { name: "AI Chat (locked)" })).toBeInTheDocument();
+  it("header value pill is hidden on Home (the live total is on the page) and shown elsewhere", () => {
+    const pv = { total_value: 10660.05 };
+    const { rerender } = render(<PhoneShell {...base} portfolioValue={pv} auth={auth()} tab="prices" onTab={vi.fn()}>x</PhoneShell>);
+    expect(screen.queryByRole("button", { name: "Open your portfolio" })).toBeNull();
+    rerender(<PhoneShell {...base} portfolioValue={pv} auth={auth()} tab="signals" onTab={vi.fn()}>x</PhoneShell>);
+    expect(screen.getByRole("button", { name: "Open your portfolio" })).toBeInTheDocument();
   });
 
-  it("chat opens full screen without the tab bar and closes back to the last page", () => {
-    const onTab = vi.fn();
-    const { rerender } = render(<PhoneShell {...base} auth={auth()} tab="signals" onTab={onTab}>signals</PhoneShell>);
-    rerender(<PhoneShell {...base} auth={auth()} tab="chat" onTab={onTab}><p>chat body</p></PhoneShell>);
-    expect(screen.getByRole("dialog", { name: "AI Chat" })).toHaveTextContent("chat body");
-    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
-    expect(onTab).toHaveBeenCalledWith("signals");
+  it("chat is a tab: fixed-height page with the tab bar still there", () => {
+    const { container } = render(<PhoneShell {...base} auth={auth()} tab="chat" onTab={vi.fn()}><p>chat body</p></PhoneShell>);
+    expect(container.firstChild).toHaveClass("is-fixed");
+    expect(screen.getByText("chat body")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("button", { name: /AI Chat/ })).toBeNull();      // no header icon any more
   });
 
   it("shows the idle sign-out warning", () => {
@@ -147,12 +153,12 @@ describe("DesktopShell (unchanged layout)", () => {
   it("keeps header items and the top tabs", () => {
     const onTab = vi.fn(); const a = auth({ isAdmin: true, idleWarning: true });
     render(
-      <DesktopShell auth={a} portfolioValue={{ total_value: 10660.05, available_cash: 2335 }} connected={false}
+      <DesktopShell auth={a} portfolioValue={{ total_value: 10660.05, available_cash: 2335 }} feed={feedStatus({ connected: false, marketClosed: true })}
         tabs={desktopTabs({ isLocked: unlocked, isAdmin: true })} tab="prices" onTab={onTab} onOpenPortfolio={vi.fn()}>
         <p>page</p>
       </DesktopShell>,
     );
-    for (const text of ["SignalBoard", "$10660.05", "Cash: $2335", "🔴 Offline", "⏱ Signing out in 5 min", "me@example.com", "plan-chip"]) {
+    for (const text of ["SignalBoard", "$10660.05", "Cash: $2335", "⚪ Market closed", "⏱ Signing out in 5 min", "me@example.com", "plan-chip"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     fireEvent.click(screen.getByText("Manual Trades"));

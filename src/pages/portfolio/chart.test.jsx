@@ -8,7 +8,7 @@ vi.mock("../../features/portfolio/usePortfolioHistory", () => ({
 
 import PortfolioChart from "./PortfolioChart";
 
-const props = { total: 10660, deposits: 10000, allTime: 660, allTimePct: 6.6, historySince: "2025-06-01" };
+const props = { total: 10660, deposits: 10000, historySince: "2025-06-01" };
 
 beforeEach(() => {
   h.calls = [];
@@ -19,12 +19,11 @@ beforeEach(() => {
 });
 
 describe("PortfolioChart", () => {
-  it("shows total, all-time and the range change; switching range refetches", () => {
+  it("shows the total only (no all-time / range lines); switching range refetches", () => {
     render(<PortfolioChart {...props} />);
     expect(screen.getByText("$10,660.00")).toBeInTheDocument();
-    expect(screen.getByText("+$660.00 (+6.60%)")).toBeInTheDocument();
-    expect(screen.getByText("+$460.00 (+4.51%)")).toBeInTheDocument();   // 10200 -> 10660
-    expect(screen.getByText("Past month")).toBeInTheDocument();
+    expect(screen.queryByText("All time")).toBeNull();
+    expect(screen.queryByText("Past month")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "5Y" }));
     expect(h.calls.at(-1)).toBe("5Y");
     expect(screen.getByRole("button", { name: "5Y" })).toHaveAttribute("aria-pressed", "true");
@@ -55,5 +54,13 @@ describe("PortfolioChart", () => {
     h.state = { loading: false, error: true, points: [] };
     render(<PortfolioChart {...props} />);
     expect(screen.getByText("Couldn’t load history; showing today only.")).toBeInTheDocument();
+  });
+});
+
+describe("PortfolioChart today line", () => {
+  it("shows Today when given", () => {
+    render(<PortfolioChart {...props} today={-82.47} todayPct={-0.77} />);
+    expect(screen.getByText("-$82.47 (-0.77%)")).toBeInTheDocument();
+    expect(screen.getByText("Today")).toBeInTheDocument();
   });
 });
