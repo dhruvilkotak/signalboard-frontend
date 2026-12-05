@@ -1,46 +1,13 @@
 // components/admin/AutoTraderAdmin.jsx — Global auto-trading kill switch and status.
-// (Moved out of pages/Admin.jsx unchanged; used by desktop and phone Admin.)
-import { useState, useEffect } from "react";
-import { getAutoTraderStatus, setKillSwitch } from "../../lib/api";
+// Desktop view; logic in features/admin/useAutoTraderSwitch (phones: AutoTraderPhone).
+import { useAutoTraderSwitch } from "../../features/admin/useAutoTraderSwitch";
 import { wrap, empty, code, helpText } from "./adminStyles";
 
 export default function AutoTraderAdmin() {
-  const [status,  setStatus]  = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [acting,  setActing]  = useState(false);
-  const [msg,     setMsg]     = useState(null);
- 
-  useEffect(() => { load(); }, []);
- 
-  async function load() {
-    setLoading(true);
-    try {
-      const s = await getAutoTraderStatus();
-      setStatus(s);
-    } catch (e) {
-      setMsg({ type: "error", text: `Failed to load status: ${e.message}` });
-    } finally {
-      setLoading(false);
-    }
-  }
- 
-  async function toggle(enabled) {
-    if (!confirm(`${enabled ? "Enable" : "Disable"} autonomous trading for ALL users?`)) return;
-    setActing(true);
-    try {
-      await setKillSwitch(enabled);
-      await load();
-      setMsg({ type: "success", text: `Auto-trader ${enabled ? "enabled" : "disabled"} globally.` });
-    } catch (e) {
-      setMsg({ type: "error", text: `Failed: ${e.message}` });
-    } finally {
-      setActing(false);
-    }
-  }
- 
+  const { status, loading, acting, msg, setMsg, load, toggle, isEnabled } = useAutoTraderSwitch();
+
   if (loading) return <div style={empty}>Loading…</div>;
  
-  const isEnabled = status?.enabled ?? true;
  
   return (
     <div>

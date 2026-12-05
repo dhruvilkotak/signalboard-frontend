@@ -1,8 +1,8 @@
 // components/admin/SignalEngineControl.jsx — admin tools for the scheduled
 // signal scan: run the job, reset the server cache, refresh, and the last
 // run's status and counts. Shown on desktop Signals and in Admin → Signal Engine.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getSignalJobStatus, resetSignalCache, triggerSignalJob } from "../../lib/api";
+import { useState } from "react";
+import { useSignalEngine } from "../../features/admin/useSignalEngine";
 
 const MONO = "'IBM Plex Mono', monospace";
 
@@ -10,88 +10,20 @@ const noop = () => {};
 
 // onDone: reload the signal list after a run (omit where there is no list).
 export default function SignalEngineControl({ onDone = noop, showRefresh = true }) {
-  const [jobStatus,   setJobStatus]   = useState(null);   // full job object from backend
-  const [triggering,  setTriggering]  = useState(false);  // POST in flight
-  const [refreshing,  setRefreshing]  = useState(false);  // GET feed in flight
-  const [resetting,   setResetting]   = useState(false);  // cache reset in flight
-  const [resetMsg,    setResetMsg]    = useState(null);   // reset result message
-  const [err,         setErr]         = useState(null);
-  const pollRef = useRef(null);
+  const eng = useSignalEngine(onDone);
+  const { job: jobStatus, triggering, resetting, resetMsg, err, setErr, isRunning, isComplete, isFailed } = eng;
+  const r = eng.result;
+  const runJob = eng.run;
+  const handleResetCache = eng.reset;
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Poll job status every 3s while running
-  const startPolling = useCallback(() => {
-    if (pollRef.current) return;
-    pollRef.current = setInterval(async () => {
-      try {
-        const data = await getSignalJobStatus();
-        setJobStatus(data.job);
-        if (data.job.status !== "running") {
-          clearInterval(pollRef.current);
-          pollRef.current = null;
-          // Auto-refresh feed 2s after job completes
-          if (data.job.status === "complete") {
-            setTimeout(() => onDone({}), 2000);
-          }
-        }
-      } catch (e) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-      }
-    }, 20_000);
-  }, [onDone]);
-
-  useEffect(() => {
-    // Load initial job status on mount
-    getSignalJobStatus().then(d => setJobStatus(d.job)).catch(() => {});
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, []);
-
-  // Button 1 — Run signal job (async, fire and forget)
-  async function runJob() {
-    setTriggering(true); setErr(null);
-    try {
-      const data = await triggerSignalJob();
-      if (data.status === "already_running") {
-        setErr("Job already running — see status below");
-      }
-      // Fetch initial status then start polling
-      const st = await getSignalJobStatus();
-      setJobStatus(st.job);
-      startPolling();
-    } catch (e) {
-      setErr(e.message ?? "Failed to start job");
-    } finally {
-      setTriggering(false);
-    }
-  }
-
-  // Button 2 — Refresh feed (fast GET, just reloads cached signals)
+  // Refresh feed (fast GET, just reloads cached signals)
   async function refreshFeed() {
     setRefreshing(true); setErr(null);
     try { await onDone({}); }
     catch (e) { setErr(e.message ?? "Refresh failed"); }
     finally { setRefreshing(false); }
   }
-
-  // Button 3 — Reset cache (clears in-memory signal cache server-side)
-  async function handleResetCache() {
-    if (!window.confirm("Clear ALL in-memory signal caches on the server?\n\nThis forces next signal request to re-fetch from Firestore or regenerate. Does NOT delete Firestore documents.")) return;
-    setResetting(true); setResetMsg(null); setErr(null);
-    try {
-      const data = await resetSignalCache();
-      setResetMsg(`✓ Cleared — ${data.ondemand_cleared} ondemand + ${data.scheduled_cleared} scheduled`);
-    } catch (e) {
-      setResetMsg(`✗ ${e.message ?? "Reset failed"}`);
-    } finally {
-      setResetting(false);
-      setTimeout(() => setResetMsg(null), 6000);
-    }
-  }
-
-  const isRunning  = jobStatus?.status === "running";
-  const isComplete = jobStatus?.status === "complete";
-  const isFailed   = jobStatus?.status === "failed";
-  const r          = jobStatus?.result ?? {};
 
   const statusColor = isRunning ? "#e3b341" : isComplete ? "#3fb950" : isFailed ? "#f85149" : "#6e7681";
   const statusLabel = isRunning ? "⟳ Running…"

@@ -8,6 +8,7 @@ import FullScreen from "../../shell/FullScreen";
 import { Pill, RowButton } from "../../ui";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, sectionById } from "./sections";
 import "../../shell/MorePage.css";
+import "../stock/trade/trade.css";
 import "./admin.css";
 
 export default function PhoneAdmin() {
@@ -40,7 +41,7 @@ export default function PhoneAdmin() {
 
       {section && (
         <FullScreen title={section.label} back onClose={() => { setOpen(null); reload(); }} closeLabel="Back to Admin">
-          <div className="sb-adm__panel"><section.Panel /></div>
+          <div className="sb-adm__panel">{section.PhonePanel ? <section.PhonePanel /> : <section.Panel />}</div>
         </FullScreen>
       )}
     </div>
