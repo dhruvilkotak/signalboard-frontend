@@ -1,0 +1,10 @@
+/* Admin on phones */
+.sb-adm__h1 { margin: 0; font-size: var(--sb-fs-xl); font-weight: 600; }
+.sb-adm__who { margin: 2px 0 0; color: var(--sb-muted); font-size: var(--sb-fs-xs); overflow-wrap: anywhere; }
+.sb-adm .sb-more__heading:first-of-type { margin-top: var(--sb-4); }
+/* a section full screen: scrolls, wide tables scroll inside */
+.sb-adm__panel {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  padding: var(--sb-3) 0 var(--sb-6); color: var(--sb-text);
+}
+.sb-adm__panel table { display: block; overflow-x: auto; max-width: 100%; }

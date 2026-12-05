@@ -1,0 +1,27 @@
+// components/admin/adminStyles.js — shared inline styles for the admin panels.
+export const wrap        = { maxWidth: 960, margin: "0 auto" };
+export const header      = { display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"1.25rem" };
+export const title       = { fontSize:20, fontWeight:700, color:"#e6edf3", margin:0 };
+export const badge       = { fontSize:12, background:"#388bfd22", border:"1px solid #388bfd55", color:"#58a6ff", borderRadius:6, padding:"4px 10px" };
+export const tabBar      = { display:"flex", gap:4, marginBottom:"1.5rem", borderBottom:"1px solid #30363d", paddingBottom:0 };
+export const tabBtn      = { padding:"8px 16px", border:"none", borderBottom:"2px solid transparent", background:"transparent", color:"#8b949e", fontSize:13, fontWeight:500, cursor:"pointer" };
+export const tabBtnActive= { color:"#e6edf3", borderBottomColor:"#2ea043" };
+export const content     = { background:"#161b22", border:"1px solid #30363d", borderRadius:10, padding:"1.5rem" };
+export const sectionTitle= { fontSize:15, fontWeight:600, color:"#e6edf3", margin:"0 0 1rem" };
+export const form        = { display:"flex", flexDirection:"column", gap:8 };
+export const input       = { padding:"9px 12px", background:"#0d1117", border:"1px solid #30363d", borderRadius:6, color:"#e6edf3", fontSize:13, outline:"none" };
+export const btnPrimary  = { padding:"9px 16px", background:"#238636", border:"1px solid #2ea043", borderRadius:6, color:"#fff", fontSize:13, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap" };
+export const btnDanger   = { padding:"4px 10px", background:"transparent", border:"1px solid #f8514960", borderRadius:4, color:"#f85149", fontSize:11, cursor:"pointer" };
+export const empty       = { color:"#8b949e", fontSize:13, padding:"1rem 0" };
+export const table       = { width:"100%", borderCollapse:"collapse", marginTop:8, fontSize:13 };
+export const th          = { textAlign:"left", padding:"8px 12px", color:"#8b949e", fontSize:11, fontWeight:600, borderBottom:"1px solid #30363d", textTransform:"uppercase" };
+export const tr          = { borderBottom:"1px solid #21262d" };
+export const td          = { padding:"10px 12px", color:"#e6edf3", verticalAlign:"middle" };
+export const code        = { background:"#21262d", padding:"2px 6px", borderRadius:4, fontSize:12, color:"#79c0ff", fontFamily:"monospace" };
+export const helpText    = { color:"#8b949e", fontSize:13, marginBottom:"1rem", lineHeight:1.6 };
+export const tickerGrid  = { display:"flex", flexWrap:"wrap", gap:8, marginTop:8 };
+export const tickerChip  = { display:"flex", alignItems:"center", gap:6, background:"#21262d", border:"1px solid #30363d", borderRadius:6, padding:"5px 10px" };
+export const tickerLabel = { fontSize:13, fontWeight:600, color:"#e6edf3" };
+export const chipRemove  = { background:"none", border:"none", color:"#f85149", cursor:"pointer", fontSize:16, lineHeight:1, padding:0 };
+export const linksGrid   = { display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(180px, 1fr))", gap:12 };
+export const linkCard    = { display:"flex", flexDirection:"column", gap:8, padding:"1rem", background:"#0d1117", border:"1px solid #30363d", borderRadius:8, textDecoration:"none", transition:"border-color 0.15s" };
