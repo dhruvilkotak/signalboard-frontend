@@ -16,6 +16,7 @@ import LegalAdminPanel from "../components/admin/LegalAdminPanel";
 import RolesPanel from "../components/admin/RolesPanel";
 import CouponsPanel from "../components/admin/CouponsPanel";
 import AnnouncePanel from "../components/admin/AnnouncePanel";
+import SignalEngineControl from "../components/admin/SignalEngineControl";
 
 const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 
@@ -44,6 +45,7 @@ export default function Admin() {
           { id: "pending", label: "👤 Pending Users" },
           { id: "invites", label: "📨 Invites" },
           { id: "tickers", label: "📈 Signal Tickers" },
+          { id: "engine",  label: "🔍 Signal Engine" },
           { id: "links",   label: "🔗 Quick Links" },
           { id: "autotrader", label: "🤖 Auto-Trader" },
           { id: "flags",      label: "🚩 Feature Flags" },
@@ -64,6 +66,7 @@ export default function Admin() {
         {activeTab === "pending" && <PendingUsers />}
         {activeTab === "invites" && <InviteManager />}
         {activeTab === "tickers" && <TickerManager />}
+        {activeTab === "engine"  && <SignalEngineControl showRefresh={false} />}
         {activeTab === "links"   && <QuickLinks />}
         {activeTab === "autotrader" && <AutoTraderAdmin />}
         {activeTab === "flags"      && <FeatureFlagsPanel />}
