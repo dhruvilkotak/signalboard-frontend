@@ -30,6 +30,7 @@ import PhoneSignals from "./pages/signals/PhoneSignals";
 import PhoneAutoTrade from "./pages/autotrade/PhoneAutoTrade";
 import PhoneChat from "./pages/chat/PhoneChat";
 import { useAskAi } from "./features/chat/askAi";
+import { useLiveTotal } from "./features/portfolio/useLiveTotal";
 import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
 import { feedStatus } from "./shell/feedStatus";
 
@@ -61,7 +62,8 @@ export default function App() {
   const [watchlist,      setWatchlist]      = useState([]);
   const [watchlistReady, setWatchlistReady] = useState(false);
   const [AdminPage,      setAdminPage]      = useState(null);
-  const [portfolioValue, setPortfolioValue] = useState(null);
+  const [portfolioValue, setPortfolioValue] = useState(null);   // summary: cash, server total
+  const [portfolioOverview, setPortfolioOverview] = useState(null); // positions, for the live header total
   const [tokenReady,     setTokenReady]     = useState(false);
   const { prices, connected, marketClosed } = usePrices();
   const isPhone = useIsPhone();
@@ -82,8 +84,14 @@ export default function App() {
 
   // Step 2: fetch data — 100ms delay ensures token getter is propagated
   // before the first authenticated API call fires
+  // Pages report back after loading or trading: a full overview or just the summary.
+  const onPortfolioUpdate = useCallback((x) => {
+    if (x?.summary) { setPortfolioOverview(x); setPortfolioValue(x.summary); }
+    else if (x) setPortfolioValue(x);
+  }, []);
+
   const fetchPortfolioSummary = useCallback(
-    () => getPortfolioOverview().then(ov => setPortfolioValue(ov.summary)).catch(() => {}),
+    () => getPortfolioOverview().then(ov => { setPortfolioOverview(ov); setPortfolioValue(ov.summary); }).catch(() => {}),
     []
   );
 
@@ -175,6 +183,9 @@ export default function App() {
     }
   };
 
+  // Header total at live prices (phones hide it on Home, which has its own)
+  const headerValue = useLiveTotal(portfolioOverview, portfolioValue, { enabled: !(isPhone && tab === "prices") });
+
   if (auth.user === undefined) return (
     <div style={splash}><span style={splashText}>SignalBoard</span><span style={splashSub}>Loading…</span></div>
   );
@@ -200,11 +211,11 @@ export default function App() {
       {tab === "signals" && (isPhone
         ? <PhoneSignals watchlist={watchlist} onAdd={handleAdd} />
         : <Signals watchlist={watchlist} />)}
-      {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
+      {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={onPortfolioUpdate} tokenReady={tokenReady} prices={prices} />}
       {tab === "trades"  && isPhone && <TradesPage />}
       {tab === "trader"  && (isPhone
-        ? <PhoneAutoTrade watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={setPortfolioValue} />
-        : <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />)}
+        ? <PhoneAutoTrade watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={onPortfolioUpdate} />
+        : <Trader view="strategies" onPortfolioUpdate={onPortfolioUpdate} tokenReady={tokenReady} prices={prices} />)}
       {tab === "chat"    && (isPhone
         ? <PhoneChat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />
         : <Chat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />)}
@@ -215,7 +226,7 @@ export default function App() {
     </>
   );
 
-  const shell = { auth, portfolioValue, feed: feedStatus({ connected, marketClosed }), tab, onTab: handleTabChange, onOpenPortfolio: openPortfolio };
+  const shell = { auth, portfolioValue: headerValue, feed: feedStatus({ connected, marketClosed }), tab, onTab: handleTabChange, onOpenPortfolio: openPortfolio };
 
   return (
     <AuthContext.Provider value={auth}>

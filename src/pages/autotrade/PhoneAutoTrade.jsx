@@ -25,7 +25,7 @@ import "./autotrade.css";
 
 export default function PhoneAutoTrade({ watchlist = [], onAdd, onPortfolioUpdate }) {
   const pf = useOverview();
-  useEffect(() => { if (pf.overview) onPortfolioUpdate?.(pf.overview.summary); }, [pf.overview]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (pf.overview) onPortfolioUpdate?.(pf.overview); }, [pf.overview]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = useStrategyActions(pf.reload);
   const strategies = pf.overview?.strategies ?? {};
   const summary = pf.overview?.summary ?? {};
