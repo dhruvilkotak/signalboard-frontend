@@ -27,6 +27,7 @@ import MorePage      from "./shell/MorePage";
 import PhoneHome     from "./pages/home/PhoneHome";
 import TradesPage    from "./pages/portfolio/TradesPage";
 import PhoneSignals from "./pages/signals/PhoneSignals";
+import PhoneAutoTrade from "./pages/autotrade/PhoneAutoTrade";
 import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
 import { feedStatus } from "./shell/feedStatus";
 
@@ -192,7 +193,9 @@ export default function App() {
         : <Signals watchlist={watchlist} />)}
       {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "trades"  && isPhone && <TradesPage />}
-      {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
+      {tab === "trader"  && (isPhone
+        ? <PhoneAutoTrade watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={setPortfolioValue} />
+        : <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />)}
       {tab === "chat"    && <Chat watchlist={watchlist} fill={isPhone} />}
       {tab === "guide"   && <UserGuide />}
       {tab === "more"    && <MorePage auth={auth} onOpen={handleTabChange} />}
