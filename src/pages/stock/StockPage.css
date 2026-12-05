@@ -1,0 +1,77 @@
+.sb-sp {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--sb-4) var(--sb-4) var(--sb-6);
+  font-family: var(--sb-font); color: var(--sb-text);
+}
+
+/* price */
+.sb-sp__head { display: flex; flex-direction: column; gap: 4px; margin-bottom: var(--sb-4); }
+.sb-sp__name { margin: 0; font-size: var(--sb-fs-sm); color: var(--sb-muted); }
+.sb-sp__price { margin: 0; font-size: var(--sb-fs-2xl); font-weight: 600; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.sb-sp__line { margin: 0; font-size: var(--sb-fs-sm); font-weight: 500; }
+.sb-sp__when { color: var(--sb-muted); font-weight: 400; }
+.sb-sp__badge { align-self: flex-start; margin-top: var(--sb-1); }
+
+/* chart */
+.sb-sp__chart { margin: 0 calc(-1 * var(--sb-4)) var(--sb-4); }
+.sb-chartframe { display: block; border: 0; background: var(--sb-bg); }
+.sb-chartctl { display: flex; align-items: center; gap: var(--sb-2); padding: var(--sb-2) var(--sb-4) 0; }
+.sb-chartctl__scroll { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sb-chartctl__scroll::-webkit-scrollbar { display: none; }
+.sb-chartctl__styles { display: flex; gap: 2px; flex-shrink: 0; }
+.sb-seg {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  min-width: 36px; min-height: 32px; padding: 0 var(--sb-2);
+  border: 0; border-radius: var(--sb-radius-sm); background: none;
+  color: var(--sb-muted); font: 600 var(--sb-fs-sm)/1 var(--sb-font); cursor: pointer;
+}
+.sb-seg.is-on { background: var(--sb-surface-2); color: var(--sb-brand); }
+.sb-seg:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: -2px; }
+
+/* sections */
+.sb-sp__section { margin-bottom: var(--sb-5); }
+.sb-sp__h { margin: 0 0 var(--sb-3); font-size: var(--sb-fs-lg); font-weight: 600; }
+.sb-sp__muted { margin: 0; color: var(--sb-muted); font-size: var(--sb-fs-sm); }
+.sb-sp__card {
+  margin-bottom: var(--sb-5); overflow: hidden;
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius); background: var(--sb-surface);
+}
+.sb-sp__card > * + * { border-top: 1px solid var(--sb-line); }
+.sb-rowbtn--ai .sb-rowbtn__icon { color: var(--sb-amber); }
+.sb-sp__posval { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+.sb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sb-3) var(--sb-4); margin: 0; }
+.sb-stats__item { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--sb-2); border-bottom: 1px solid var(--sb-line); }
+.sb-stats dt { font-size: var(--sb-fs-xs); color: var(--sb-muted); }
+.sb-stats dd { margin: 0; font-size: var(--sb-fs-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* news */
+.sb-news { list-style: none; margin: 0 0 var(--sb-2); padding: 0; display: flex; flex-direction: column; gap: var(--sb-2); }
+.sb-news__card {
+  display: flex; flex-direction: column; gap: 6px; padding: var(--sb-3) var(--sb-4);
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius); background: var(--sb-surface);
+  color: var(--sb-text); text-decoration: none;
+}
+.sb-news__card:active { background: var(--sb-surface-2); }
+.sb-news__meta { font-size: var(--sb-fs-xs); color: var(--sb-muted); }
+.sb-news__headline { font-size: var(--sb-fs-md); font-weight: 600; line-height: 1.35; }
+.sb-news__summary {
+  font-size: var(--sb-fs-sm); color: var(--sb-muted); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sb-sp__foot { margin: var(--sb-2) 0 0; font-size: var(--sb-fs-xs); color: var(--sb-faint); text-align: center; }
+
+/* trade bar */
+.sb-sp__tradebar {
+  flex-shrink: 0; padding: var(--sb-3) var(--sb-4);
+  border-top: 1px solid var(--sb-line); background: var(--sb-bg);
+}
+
+/* sub-screens */
+.sb-sp__sub { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; background: #0d1117; }
+.sb-sp__sub--technical, .sb-sp__sub--chart { overflow: hidden; }
+.sb-sp__sub--signal, .sb-sp__sub--position { background: var(--sb-bg); }
+.sb-sp__sub--position { overflow: hidden; }
+.sb-sp__sub--chart .sb-chartctl { padding-bottom: var(--sb-3); }
+.sb-sp__fill { flex: 1; min-height: 0; }
+.sb-sp__pad { padding: var(--sb-4); }

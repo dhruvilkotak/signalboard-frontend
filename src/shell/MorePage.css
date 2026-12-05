@@ -1,0 +1,17 @@
+.sb-more { font-family: var(--sb-font); color: var(--sb-text); }
+.sb-more__list {
+  list-style: none; margin: 0; padding: 0;
+  background: var(--sb-surface); border: 1px solid var(--sb-line); border-radius: var(--sb-radius);
+  overflow: hidden;
+}
+.sb-more__list li + li { border-top: 1px solid var(--sb-line); }
+.sb-more__heading {
+  margin: var(--sb-6) 0 var(--sb-2); font-size: var(--sb-fs-xs); font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--sb-muted);
+}
+.sb-more__account { display: flex; align-items: center; gap: var(--sb-2); flex-wrap: wrap; font-size: var(--sb-fs-sm); color: var(--sb-muted); }
+.sb-more__email { overflow-wrap: anywhere; }
+.sb-more__signout {
+  margin-top: var(--sb-4); overflow: hidden;
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius); background: var(--sb-surface);
+}

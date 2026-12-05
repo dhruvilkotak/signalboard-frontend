@@ -1,0 +1,15 @@
+/* ui/utilities.css — tiny shared text-colour helpers. */
+.sb-up    { color: var(--sb-up); }
+.sb-down  { color: var(--sb-down); }
+.sb-amber { color: var(--sb-amber); }
+.sb-blue  { color: var(--sb-blue); }
+
+/* pill-shaped toggle chip (filters, quick amounts) */
+.sb-chip {
+  min-height: 32px; padding: 0 var(--sb-4);
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius-pill);
+  background: transparent; color: var(--sb-muted); cursor: pointer;
+  font: 500 var(--sb-fs-sm)/1 var(--sb-font);
+}
+.sb-chip.is-on { background: var(--sb-text); border-color: var(--sb-text); color: var(--sb-bg); }
+.sb-chip:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: 2px; }

@@ -1,0 +1,56 @@
+/* Auto-trade on phones (lists reuse the Trades styles in portfolio.css) */
+.sb-at__big { margin: 2px 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.sb-at__pnl { margin: 0 0 var(--sb-4); font-weight: 500; }
+.sb-at__total .sb-up, .sb-at__total .sb-down { font-size: var(--sb-fs-sm); font-weight: 500; }
+.sb-at__lead { margin: var(--sb-2) 0 var(--sb-3); color: var(--sb-muted); font-size: var(--sb-fs-sm); line-height: 1.5; }
+.sb-at__total { margin: var(--sb-4) 0; padding: var(--sb-4); border-radius: var(--sb-radius-lg); background: var(--sb-surface); }
+.sb-at__total p { margin: 0; }
+
+.sb-at__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sb-2); }
+.sb-at__card { padding: var(--sb-3) var(--sb-4); border-radius: var(--sb-radius-lg); background: var(--sb-surface); display: flex; flex-direction: column; gap: var(--sb-3); }
+.sb-at__cardbtn {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; background: none;
+  color: inherit; text-align: left; font: inherit; cursor: pointer;
+}
+.sb-at__cardbtn:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: 4px; border-radius: 4px; }
+.sb-at__name { font-size: var(--sb-fs-md); font-weight: 600; }
+.sb-at__meta { font-size: var(--sb-fs-sm); font-variant-numeric: tabular-nums; }
+.sb-at__desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* strategy screen */
+.sb-at__screen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sb-4) var(--sb-4) var(--sb-8); }
+.sb-at__screen > p { margin: 0; }
+.sb-at__h2 { margin: var(--sb-6) 0 var(--sb-3); font-size: var(--sb-fs-md); font-weight: 600; }
+
+.sb-at__actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sb-2); margin: var(--sb-4) 0 var(--sb-2); }
+.sb-at__act {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px;
+  border: 0; border-radius: var(--sb-radius); cursor: pointer; font: 600 var(--sb-fs-xs)/1 var(--sb-font);
+}
+.sb-at__act:focus-visible { outline: 2px solid var(--sb-text); outline-offset: 2px; }
+.sb-at__act:active { transform: scale(0.97); }
+.sb-at__act--up    { background: rgba(15, 255, 163, 0.12); color: var(--sb-brand); }
+.sb-at__act--blue  { background: rgba(88, 166, 255, 0.14); color: var(--sb-blue); }
+.sb-at__act--amber { background: rgba(227, 179, 65, 0.14); color: var(--sb-amber); }
+.sb-at__act--down  { background: rgba(248, 81, 73, 0.14); color: var(--sb-down); }
+
+/* sell bar: hard stop (red) → trailing stop (amber) → peak (green) */
+.sb-at__sell { margin: var(--sb-3) 0; }
+.sb-at__bar {
+  position: relative; height: 6px; margin-bottom: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--sb-down) 0 25%, var(--sb-amber) 25% 60%, var(--sb-up) 60%);
+}
+.sb-at__mark { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--sb-text); }
+.sb-at__rules-h { margin: var(--sb-3) 0 var(--sb-1); }
+.sb-at__rules { margin: 0; padding-left: 1.2em; font-size: var(--sb-fs-sm); line-height: 1.6; }
+.sb-at__rules li.is-hit { color: var(--sb-down); }
+.sb-at__rulesbox { margin-top: var(--sb-4); padding-top: var(--sb-3); border-top: 1px solid var(--sb-line); }
+
+.sb-at__move { display: flex; align-items: center; gap: var(--sb-3); padding: var(--sb-3); font-size: var(--sb-fs-sm); }
+.sb-pt__trades li + li.sb-at__move, .sb-pt__trades li.sb-at__move + li .sb-pt__trade { border-top: 1px solid var(--sb-line); }
+.sb-at__moveamt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-at__link { padding: 0; border: 0; background: none; color: var(--sb-brand); font: inherit; cursor: pointer; }
+
+/* stopped */
+.sb-at__done { display: flex; gap: var(--sb-2); align-items: flex-start; margin: 0 0 var(--sb-4); font-size: var(--sb-fs-md); line-height: 1.45; }
+.sb-at__picks { display: flex; flex-direction: column; margin-top: var(--sb-2); }

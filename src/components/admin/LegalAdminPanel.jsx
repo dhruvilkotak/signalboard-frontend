@@ -2,63 +2,17 @@
 // Admin tab: see the published Terms version and publish a new one.
 // Styled to match src/pages/Admin.jsx.
 
-import { useEffect, useState } from "react";
-import { auth } from "../../lib/firebase";
-import { useFlag } from "../../hooks/useFeatureFlags";
+import { useState } from "react";
+import { useTermsPublish } from "../../features/admin/useTermsPublish";
 import { TERMS_VERSION, TERMS_EFFECTIVE } from "../TermsModal";
 
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 
 export default function LegalAdminPanel() {
-  const gateOn = useFlag("terms_gate");
-  const [current, setCurrent] = useState(null);
   const [summary, setSummary] = useState("");
-  const [saving,  setSaving]  = useState(false);
-  const [msg,     setMsg]     = useState(null);
-
-  useEffect(() => { load(); }, []);
-
-  async function load() {
-    try {
-      const res = await fetch(`${API}/api/legal`);
-      setCurrent(await res.json());
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Failed to load: ${e.message}` });
-    }
-  }
-
-  const published = current?.terms_version;
-  const bundleIsNewer = published && published !== TERMS_VERSION;
+  const { gateOn, current, published, bundleIsNewer, saving, msg, setMsg, publish: publishIt } = useTermsPublish();
 
   async function publish() {
-    if (!summary.trim()) {
-      setMsg({ type: "error", text: "Write a short summary of what changed — users see it." });
-      return;
-    }
-    const gateNote = gateOn
-      ? "Every user will have to accept before continuing."
-      : "terms_gate is off for you, so users won't be prompted until it's on.";
-    if (!confirm(`Publish Terms ${TERMS_VERSION}?\n\n${gateNote}`)) return;
-
-    setSaving(true);
-    setMsg(null);
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/legal/publish`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ terms_version: TERMS_VERSION, summary_of_changes: summary.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.detail?.message || data?.detail?.code || `HTTP ${res.status}`);
-      setSummary("");
-      await load();
-      setMsg({ type: "success", text: `✅ Published ${TERMS_VERSION}.` });
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ ${e.message}` });
-    } finally {
-      setSaving(false);
-    }
+    if (await publishIt(summary)) setSummary("");
   }
 
   return (

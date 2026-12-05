@@ -1,0 +1,15 @@
+.sb-pc { margin-bottom: var(--sb-4); }
+.sb-pc__chart { margin: var(--sb-3) calc(-1 * var(--sb-3)) 0; height: 180px; }
+.sb-vc { display: block; width: 100%; height: 180px; touch-action: pan-y; cursor: crosshair; }
+.sb-vc__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sb-vc__base { stroke: var(--sb-faint); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.sb-vc__cursor { stroke: var(--sb-muted); stroke-width: 1; }
+.sb-vc__dot { fill: var(--sb-text); }
+.sb-pc__note { margin: var(--sb-2) 0 0; font-size: var(--sb-fs-xs); color: var(--sb-faint); }
+.sb-pc__ranges { display: flex; justify-content: space-between; gap: 2px; margin-top: var(--sb-3); }
+.sb-pc__range {
+  flex: 1; min-height: 34px; border: 0; border-radius: var(--sb-radius-sm); background: none; cursor: pointer;
+  color: var(--sb-muted); font: 600 var(--sb-fs-sm)/1 var(--sb-font);
+}
+.sb-pc__range.is-on { background: var(--sb-surface-2); color: var(--sb-brand); }
+.sb-pc__range:focus-visible { outline: 2px solid var(--sb-brand); }

@@ -1,0 +1,56 @@
+.sb-pt { font-family: var(--sb-font); color: var(--sb-text); }
+.sb-pt__center { display: flex; flex-direction: column; align-items: center; gap: var(--sb-3); padding: var(--sb-8) 0; text-align: center; }
+.sb-pt__title { margin: 0; font-size: var(--sb-fs-lg); font-weight: 600; }
+.sb-pt__gap { height: var(--sb-3); }
+.sb-pt__muted { color: var(--sb-muted); font-weight: 400; }
+.sb-pt__small { margin: 0; font-size: var(--sb-fs-xs); line-height: 1.5; }
+.sb-pt__head, .sb-pt__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sb-2); }
+.sb-pt__h1 { margin: 0; font-size: var(--sb-fs-xl); font-weight: 600; }
+.sb-pt__h2 { margin: 0; font-size: var(--sb-fs-lg); font-weight: 600; }
+.sb-pt__total { margin: var(--sb-1) 0; font-size: 34px; font-weight: 600; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+.sb-pt__line { margin: 0 0 2px; font-size: var(--sb-fs-sm); font-weight: 500; }
+.sb-pt__line span:last-child { color: var(--sb-muted); font-weight: 400; }
+.sb-pt__ret { font-size: var(--sb-fs-xs); font-weight: 600; }
+.sb-pt__sec { margin-top: var(--sb-6); }
+.sb-pt__empty { margin: var(--sb-3) 0; color: var(--sb-muted); font-size: var(--sb-fs-sm); line-height: 1.5; }
+
+.sb-pt__split { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sb-2); margin: 0 0 var(--sb-2); }
+.sb-pt__split > div { padding: var(--sb-3); border: 1px solid var(--sb-line); border-radius: var(--sb-radius); background: var(--sb-surface); }
+.sb-pt__split dt { font-size: var(--sb-fs-xs); color: var(--sb-muted); }
+.sb-pt__split dd { margin: 4px 0 0; font-size: var(--sb-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.sb-pt__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sb-2); margin: var(--sb-3) 0; }
+.sb-pt__stats > div { padding: var(--sb-2); border-radius: var(--sb-radius-sm); background: var(--sb-surface); text-align: center; }
+.sb-pt__stats dt { font-size: 10.5px; color: var(--sb-muted); }
+.sb-pt__stats dd { margin: 2px 0 0; font-size: var(--sb-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+
+.sb-pt__filters { display: flex; gap: var(--sb-2); overflow-x: auto; scrollbar-width: none; margin: var(--sb-3) calc(-1 * var(--sb-3)); padding: 0 var(--sb-3); }
+.sb-pt__filters::-webkit-scrollbar { display: none; }
+.sb-pt__filters .sb-chip { flex-shrink: 0; }
+
+.sb-pt__trades { list-style: none; margin: 0 calc(-1 * var(--sb-3)) var(--sb-3); padding: 0; }
+.sb-pt__trades li + li .sb-pt__trade { border-top: 1px solid var(--sb-line); }
+.sb-pt__trade {
+  display: flex; align-items: center; gap: var(--sb-3); width: 100%; min-height: 60px;
+  padding: var(--sb-2) var(--sb-3); border: 0; background: none; color: inherit; text-align: left;
+  cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
+}
+.sb-pt__trade:active { background: var(--sb-surface); }
+.sb-pt__trade:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: -2px; }
+.sb-pt__act { min-width: 40px; padding: 3px 0; border-radius: 6px; text-align: center; font-size: 10.5px; font-weight: 700; }
+.sb-pt__act.is-buy { background: rgba(63, 185, 80, 0.15); color: var(--sb-up); }
+.sb-pt__act.is-sell { background: rgba(248, 81, 73, 0.15); color: var(--sb-down); }
+.sb-pt__tid, .sb-pt__tnum { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sb-pt__tid { flex: 1; }
+.sb-pt__tnum { align-items: flex-end; text-align: right; font-size: var(--sb-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-pt__tsym { font-size: var(--sb-fs-md); font-weight: 600; }
+.sb-pt__reason {
+  margin: var(--sb-3) 0 0; padding: var(--sb-3); border-radius: var(--sb-radius);
+  background: var(--sb-bg); color: var(--sb-muted); font-size: var(--sb-fs-sm); line-height: 1.5;
+}
+
+/* Home portfolio section */
+.sb-hp { margin: var(--sb-4) 0 var(--sb-6); }
+.sb-hp__label { margin: 0; font-size: var(--sb-fs-sm); color: var(--sb-muted); }
+.sb-hp__err { margin: var(--sb-4) 0; color: var(--sb-amber); font-size: var(--sb-fs-sm); }

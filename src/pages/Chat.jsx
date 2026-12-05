@@ -1,17 +1,6 @@
 // src/pages/Chat.jsx
 import { useState, useRef, useEffect } from "react";
-import { getToken } from "../lib/api";
-
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
-
-const EXAMPLES = [
-  "What is NVDA's current growth outlook?",
-  "Compare MSFT vs GOOGL for next 6 months",
-  "Is JEPI a good income ETF right now?",
-  "Should I hold SPY during a market downturn?",
-  "What does a BUY signal with HIGH confidence mean?",
-  "Which of my stocks has the most upside potential?",
-];
+import { EXAMPLES, WELCOME, useChat } from "../features/chat/useChat";
 
 // Simple markdown renderer — handles bold, italic, headers, bullets, code
 function Markdown({ text }) {
@@ -134,60 +123,31 @@ function inlineFormat(text) {
   return parts.length > 0 ? parts : text;
 }
 
-export default function Chat({ watchlist = [] }) {
-  const [messages, setMessages] = useState([{
-    role: "assistant",
-    content: "Ask me anything about your stocks, ETFs, or trading signals. I'll give you a concise, data-backed answer.",
-  }]);
+export default function Chat({ watchlist = [], fill = false, initialSymbol = "" }) {
+  const chat = useChat(initialSymbol);
+  const { symbol, setSymbol, loading } = chat;
+  const messages = [{ role: "assistant", content: WELCOME },
+    ...chat.messages.map((m) => (m.error ? { ...m, content: `**Error:** ${m.content}` } : m))];
   const [input, setInput]   = useState("");
-  const [symbol, setSymbol] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError]   = useState(null);
   const bottomRef = useRef(null);
   const inputRef  = useRef(null);
 
+  // Scroll to the newest message, but not on first load (that scrolled the
+  // whole page down and hid the app header).
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (chat.messages.length) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chat.messages.length]);
 
-  const send = async (question) => {
-    const q = (question || input).trim();
-    if (!q || loading) return;
-
-    setMessages(prev => [...prev, { role: "user", content: q }]);
-    setInput("");
-    setLoading(true);
-    setError(null);
-
-    try {
-      const token = await getToken();
-      const res = await fetch(`${API}/api/chat/`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ question: q, symbol: symbol || null }),
-      });
-
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
-      const data = await res.json();
-      setMessages(prev => [...prev, { role: "assistant", content: data.answer }]);
-    } catch (e) {
-      setError(e.message);
-      setMessages(prev => [...prev, {
-        role: "assistant",
-        content: `**Error:** ${e.message}\n\nMake sure the backend is running at ${API}`,
-      }]);
-    }
-    setLoading(false);
+  const send = (question) => {
+    if (chat.send(question || input) && !question) setInput("");
     inputRef.current?.focus();
   };
 
   return (
     <div style={{
       display: "flex", flexDirection: "column",
-      height: "calc(100vh - 100px)",
+      // fill: phone full-screen chat sizes it; desktop keeps the old height
+      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 140px)" }),
       maxWidth: 900, margin: "0 auto", width: "100%",
     }}>
       {/* Context selector */}

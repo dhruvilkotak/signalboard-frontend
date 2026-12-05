@@ -1,0 +1,15 @@
+.sb-rowbtn {
+  display: flex; align-items: center; gap: var(--sb-3); width: 100%;
+  min-height: 60px; padding: var(--sb-3) var(--sb-4);
+  border: 0; background: none; color: var(--sb-text); text-align: left; cursor: pointer;
+  font-family: var(--sb-font); -webkit-tap-highlight-color: transparent;
+}
+.sb-rowbtn:active { background: var(--sb-surface-2); }
+.sb-rowbtn:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: -2px; }
+.sb-rowbtn__icon { color: var(--sb-muted); flex-shrink: 0; }
+.sb-rowbtn__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.sb-rowbtn__label { font-size: var(--sb-fs-md); font-weight: 500; }
+.sb-rowbtn__hint { font-size: var(--sb-fs-sm); color: var(--sb-muted); }
+.sb-rowbtn__value { font-size: var(--sb-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.sb-rowbtn__chev { color: var(--sb-faint); flex-shrink: 0; }
+.sb-rowbtn--danger, .sb-rowbtn--danger .sb-rowbtn__icon { color: var(--sb-down); }

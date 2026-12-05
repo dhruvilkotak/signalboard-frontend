@@ -15,15 +15,24 @@ import Chat          from "./pages/Chat";
 import UserGuide     from "./pages/UserGuide";
 import TermsGate     from "./components/TermsGate";
 import PaywallModal  from "./components/PaywallModal";
-import QuotaChip     from "./components/QuotaChip";
-import TrialChip     from "./components/TrialChip";
-import CouponChip    from "./components/CouponChip";
 import RedeemCouponModal from "./components/RedeemCouponModal";
 import LiquidationNotice from "./components/LiquidationNotice";
-import SubscriptionChip from "./components/SubscriptionChip";
 import BillingReturnNotice from "./components/BillingReturnNotice";
 import { useFeatureFlagsLoader, useFeatureFlagStore } from "./hooks/useFeatureFlags";
 import { useAccessLoader, useAccessStore, useAccess, checkFeature } from "./hooks/useAccess";
+import { useIsPhone } from "./hooks/useMediaQuery";
+import DesktopShell  from "./shell/DesktopShell";
+import PhoneShell    from "./shell/PhoneShell";
+import MorePage      from "./shell/MorePage";
+import PhoneHome     from "./pages/home/PhoneHome";
+import TradesPage    from "./pages/portfolio/TradesPage";
+import PhoneSignals from "./pages/signals/PhoneSignals";
+import PhoneAutoTrade from "./pages/autotrade/PhoneAutoTrade";
+import PhoneChat from "./pages/chat/PhoneChat";
+import { useAskAi } from "./features/chat/askAi";
+import { useLiveTotal } from "./features/portfolio/useLiveTotal";
+import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
+import { feedStatus } from "./shell/feedStatus";
 
 // Wire Firebase auth into api.js immediately — eliminates token race condition
 setFirebaseAuth(firebaseAuth);
@@ -43,10 +52,6 @@ function SignedInHooks() {
   return null;
 }
 
-// Tabs that need a feature (trial / coupon / paid / Pro). Locked tabs open the paywall instead.
-// Manual Trades is its own tab and always free.
-const TAB_FEATURE = { signals: "ai_signals", chat: "ai_chat", trader: "autotrader" };
-
 const DEFAULT_TICKERS = ["SPY","VOO","JEPI","JEPQ","SCHD","SGOV","MSFT","AAPL","NVDA","GOOGL","AMZN","META","HOOD"];
 
 export default function App() {
@@ -57,9 +62,11 @@ export default function App() {
   const [watchlist,      setWatchlist]      = useState([]);
   const [watchlistReady, setWatchlistReady] = useState(false);
   const [AdminPage,      setAdminPage]      = useState(null);
-  const [portfolioValue, setPortfolioValue] = useState(null);
+  const [portfolioValue, setPortfolioValue] = useState(null);   // summary: cash, server total
+  const [portfolioOverview, setPortfolioOverview] = useState(null); // positions, for the live header total
   const [tokenReady,     setTokenReady]     = useState(false);
-  const { prices, connected } = usePrices();
+  const { prices, connected, marketClosed } = usePrices();
+  const isPhone = useIsPhone();
 
   // Wire token into api.js — use auth.token (already fetched by useAuth)
   // so it's available synchronously. No race condition with API calls.
@@ -77,8 +84,14 @@ export default function App() {
 
   // Step 2: fetch data — 100ms delay ensures token getter is propagated
   // before the first authenticated API call fires
+  // Pages report back after loading or trading: a full overview or just the summary.
+  const onPortfolioUpdate = useCallback((x) => {
+    if (x?.summary) { setPortfolioOverview(x); setPortfolioValue(x.summary); }
+    else if (x) setPortfolioValue(x);
+  }, []);
+
   const fetchPortfolioSummary = useCallback(
-    () => getPortfolioOverview().then(ov => setPortfolioValue(ov.summary)).catch(() => {}),
+    () => getPortfolioOverview().then(ov => { setPortfolioOverview(ov); setPortfolioValue(ov.summary); }).catch(() => {}),
     []
   );
 
@@ -105,6 +118,8 @@ export default function App() {
     return () => clearInterval(iv);
   }, [auth.token, auth.isPending, fetchPortfolioSummary]);
 
+  // "Ask AI about NVDA" (stock page) -> Chat tab with that stock picked
+  const [chatAsk, setChatAsk] = useState({ id: 0, symbol: "" });
   const handleTabChange = async (newTab) => {
     const feature = TAB_FEATURE[newTab];
     if (feature) {
@@ -122,6 +137,11 @@ export default function App() {
     setTab(newTab);
     if (newTab === "trader" || newTab === "manual") fetchPortfolioSummary(); // instant header refresh
   };
+  useAskAi((symbol) => {
+    setChatAsk((a) => ({ id: a.id + 1, symbol }));
+    handleTabChange("chat");
+  });
+
 
   // Access can change while the app is open (trial ends, coupon expires, etc.):
   // if the open tab is no longer allowed, go back to Live Prices and show why.
@@ -134,6 +154,13 @@ export default function App() {
   }, [access, tab]);
 
   useEffect(() => { if (access) setAccessNotice(null); }, [access]);
+
+  // Phone and desktop have different pages for the same things; keep the
+  // open page sensible if the window changes size (see shell/nav.js).
+  useEffect(() => {
+    const other = (isPhone ? PHONE_PAGE_FOR : DESKTOP_PAGE_FOR)[tab];
+    if (other) setTab(other);
+  }, [isPhone, tab]);
 
   useEffect(() => {
     if (auth.isAdmin && !AdminPage) {
@@ -156,89 +183,58 @@ export default function App() {
     }
   };
 
+  // Header total at live prices (phones hide it on Home, which has its own)
+  const headerValue = useLiveTotal(portfolioOverview, portfolioValue, { enabled: !(isPhone && tab === "prices") });
+
   if (auth.user === undefined) return (
     <div style={splash}><span style={splashText}>SignalBoard</span><span style={splashSub}>Loading…</span></div>
   );
   if (!auth.user) return <Login onGoogle={auth.loginGoogle} error={auth.error} loading={auth.loading} />;
   if (auth.isPending) return <PendingScreen user={auth.user} />;
 
-  const TABS = [
-    { id: "prices",  label: "Live Prices" },
-    { id: "manual",  label: "Manual Trades" },
-    { id: "signals", label: isLocked("ai_signals") ? "🔒 AI Signals" : "AI Signals" },
-    { id: "trader",  label: isLocked("autotrader") ? "🔒 Auto-Trader" : "Auto-Trader" },
-    { id: "chat",    label: isLocked("ai_chat")    ? "🔒 AI Chat"    : "AI Chat"    },
-    { id: "guide",   label: "📖 Guide"    },
-    ...(auth.isAdmin ? [{ id: "admin", label: "⚙ Admin" }] : []),
-  ];
+  // Header value: desktop opens Auto-Trader / Manual Trades; phones go Home (portfolio is there)
+  const openPortfolio = () => handleTabChange(isPhone ? "prices" : hasFeature("autotrader") ? "trader" : "manual");
 
-  const tv     = portfolioValue?.total_value    ?? 0;
-  const avail  = portfolioValue?.available_cash ?? 0;
+  const page = (
+    <>
+      {accessNotice && (
+        <div style={{ marginBottom: 12, padding: "8px 12px", borderRadius: 6, fontSize: 12,
+                      background: "#f0a00015", border: "1px solid #f0a00055", color: "#f0a000" }}>
+          {accessNotice}
+        </div>
+      )}
+      <BillingReturnNotice />
+      <LiquidationNotice />
+      {tab === "prices"  && (isPhone
+        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} />
+        : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
+      {tab === "signals" && (isPhone
+        ? <PhoneSignals watchlist={watchlist} onAdd={handleAdd} />
+        : <Signals watchlist={watchlist} />)}
+      {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={onPortfolioUpdate} tokenReady={tokenReady} prices={prices} />}
+      {tab === "trades"  && isPhone && <TradesPage />}
+      {tab === "trader"  && (isPhone
+        ? <PhoneAutoTrade watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={onPortfolioUpdate} />
+        : <Trader view="strategies" onPortfolioUpdate={onPortfolioUpdate} tokenReady={tokenReady} prices={prices} />)}
+      {tab === "chat"    && (isPhone
+        ? <PhoneChat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />
+        : <Chat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />)}
+      {tab === "guide"   && <UserGuide />}
+      {tab === "more"    && <MorePage auth={auth} onOpen={handleTabChange} />}
+      {tab === "admin"   && auth.isAdmin && AdminPage && <AdminPage />}
+      {tab === "admin"   && !auth.isAdmin && <div style={denied}>Access denied.</div>}
+    </>
+  );
+
+  const shell = { auth, portfolioValue: headerValue, feed: feedStatus({ connected, marketClosed }), tab, onTab: handleTabChange, onOpenPortfolio: openPortfolio };
 
   return (
     <AuthContext.Provider value={auth}>
       <SignedInHooks />
       <TermsGate>
-      <div style={appWrap}>
-        <header style={header}>
-          <span style={logoText}>SignalBoard</span>
-          <div style={headerRight}>
-            {/* Portfolio mini bar */}
-            {portfolioValue && (
-              <button onClick={() => handleTabChange(hasFeature("autotrader") ? "trader" : "manual")} style={portfolioBar} title="Open your portfolio">
-                <span style={{ fontSize: 12 }}>💼</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#e6edf3", fontFamily: "'Space Mono',monospace" }}>
-                  ${tv.toFixed(2)}
-                </span>
-                <span style={{ fontSize: 10, color: "#6e7681", fontFamily: "'Space Mono',monospace" }}>
-                  Cash: ${avail.toFixed(0)}
-                </span>
-                <span style={{ fontSize: 9, color: "#6e7681", fontFamily: "'Space Mono',monospace" }}>PAPER</span>
-              </button>
-            )}
-            <TrialChip />
-            <CouponChip />
-            <SubscriptionChip />
-            <QuotaChip />
-            <span style={wsStatus}>{connected ? "🟢 Live" : "🔴 Offline"}</span>
-            {auth.idleWarning && (
-              <span style={{ fontSize:11, color:"#f0a000", background:"#f0a00015", border:"1px solid #f0a00040", borderRadius:4, padding:"2px 8px" }}>
-                ⏱ Signing out in 5 min
-              </span>
-            )}
-            {auth.isAdmin && <span style={adminBadge}>Admin</span>}
-            <span style={userEmail}>{auth.user.email || auth.user.displayName}</span>
-            <button style={logoutBtn} onClick={auth.logout}>Sign out</button>
-          </div>
-        </header>
-
-        <nav style={tabBar}>
-          {TABS.map(t => (
-            <button key={t.id} style={{ ...tabBtn, ...(tab === t.id ? tabBtnActive : {}) }} onClick={() => handleTabChange(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-
-        <main style={main}>
-          {accessNotice && (
-            <div style={{ marginBottom: 12, padding: "8px 12px", borderRadius: 6, fontSize: 12,
-                          background: "#f0a00015", border: "1px solid #f0a00055", color: "#f0a000" }}>
-              {accessNotice}
-            </div>
-          )}
-          <BillingReturnNotice />
-          <LiquidationNotice />
-          {tab === "prices"  && <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />}
-          {tab === "signals" && <Signals watchlist={watchlist} />}
-          {tab === "manual"  && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
-          {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
-          {tab === "chat"    && <Chat watchlist={watchlist} />}
-          {tab === "guide"   && <UserGuide />}
-          {tab === "admin"   && auth.isAdmin && AdminPage && <AdminPage />}
-          {tab === "admin"   && !auth.isAdmin && <div style={denied}>Access denied.</div>}
-        </main>
-      </div>
+      {isPhone
+        ? <PhoneShell {...shell} isLocked={isLocked}>{page}</PhoneShell>
+        : <DesktopShell {...shell} tabs={desktopTabs({ isLocked, isAdmin: auth.isAdmin })}>{page}</DesktopShell>}
       <PaywallModal />
       <RedeemCouponModal />
       </TermsGate>
@@ -249,17 +245,4 @@ export default function App() {
 const splash       = { minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", background:"#0d1117" };
 const splashText   = { fontSize:28, fontWeight:700, color:"#e6edf3", letterSpacing:"-0.5px" };
 const splashSub    = { fontSize:14, color:"#8b949e", marginTop:8 };
-const appWrap      = { minHeight:"100vh", display:"flex", flexDirection:"column", background:"var(--color-bg,#0d1117)", color:"var(--color-text,#e6edf3)" };
-const header       = { display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 1.5rem", height:52, borderBottom:"1px solid var(--color-border,#30363d)", background:"var(--color-surface,#161b22)", flexShrink:0 };
-const logoText     = { fontSize:18, fontWeight:700, color:"var(--color-text,#e6edf3)", letterSpacing:"-0.5px" };
-const headerRight  = { display:"flex", alignItems:"center", gap:10 };
-const wsStatus     = { fontSize:12 };
-const adminBadge   = { fontSize:11, background:"#388bfd22", border:"1px solid #388bfd55", color:"#58a6ff", borderRadius:4, padding:"2px 7px", fontWeight:600 };
-const userEmail    = { fontSize:12, color:"#8b949e", maxWidth:160, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" };
-const logoutBtn    = { padding:"4px 10px", background:"transparent", border:"1px solid #30363d", borderRadius:6, color:"#8b949e", fontSize:12, cursor:"pointer" };
-const tabBar       = { display:"flex", borderBottom:"1px solid var(--color-border,#30363d)", background:"var(--color-surface,#161b22)", padding:"0 1rem", flexShrink:0 };
-const tabBtn       = { padding:"10px 16px", border:"none", borderBottom:"2px solid transparent", background:"transparent", color:"#8b949e", fontSize:13, fontWeight:500, cursor:"pointer", transition:"all 0.15s" };
-const tabBtnActive = { color:"#e6edf3", borderBottomColor:"#2ea043" };
-const main         = { flex:1, overflow:"auto", padding:"1.5rem" };
 const denied       = { color:"#f85149", padding:"2rem", fontSize:14 };
-const portfolioBar = { display:"flex", alignItems:"center", gap:6, background:"#0d1117", border:"1px solid #30363d", borderRadius:7, padding:"4px 12px", cursor:"pointer", transition:"border-color 0.15s" };

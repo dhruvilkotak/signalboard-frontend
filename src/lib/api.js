@@ -113,6 +113,11 @@ export const getSignals  = ()         => get("/api/signals");
 export const analyzeAll  = ()         => post("/api/signals/run-all");
 export const analyzeOne  = (symbol)   => get(`/api/signals/${symbol}`);
 export const deleteSignalSnapshot = (snapshotId) => del(`/api/signals/snapshot/${snapshotId}`);
+// AI chat: one question, optional stock for context
+export const postChat = (question, symbol) => post("/api/chat/", { question, symbol: symbol || null });
+// Feed: one latest high-conviction signal per symbol (7 days, or 45 with showAll)
+export const getSignalFeed    = (showAll = false) => get(`/api/signals/stream${showAll ? "?show_all=true" : ""}`);
+export const getSignalHistory = (symbol) => get(`/api/signals/${encodeURIComponent(symbol)}/history`);
 
 // Expose token getter for direct use in components that need raw auth headers
 export const getToken = () => _getToken();
@@ -196,6 +201,7 @@ export const getPortfolioTransactions = (limit = 50)   => get(`/api/portfolio/tr
 // Manual trades — no strategy needed
 export const getManualPositions       = ()             => get("/api/portfolio/manual/positions");
 export const getManualTrades          = (limit = 50)   => get(`/api/portfolio/manual/trades?limit=${limit}`);
+export const getPortfolioHistory      = (range = "1M") => get(`/api/portfolio/history?range=${encodeURIComponent(range)}`);
 export const manualBuy                = (symbol, { amountUsd, shares } = {}) =>
   post("/api/portfolio/manual/buy", {
     symbol,

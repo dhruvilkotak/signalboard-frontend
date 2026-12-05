@@ -2,35 +2,10 @@
 // Fetches news via backend proxy (Yahoo Finance RSS)
 // Works for ANY symbol — admin tickers use cache, custom symbols fetch fresh
 
-import { useState, useEffect } from "react";
-
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
+import { timeAgo as formatTime, useNews } from "../features/news/useNews";
 
 export default function NewsTab({ symbol }) {
-  const [articles, setArticles] = useState([]);
-  const [loading,  setLoading]  = useState(true);
-  const [error,    setError]    = useState(null);
-
-  useEffect(() => {
-    if (!symbol) return;
-    setLoading(true);
-    setError(null);
-    setArticles([]);
-
-    fetch(`${API}/api/news/${symbol}`)
-      .then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then(data => {
-        setArticles(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError("Failed to load news.");
-        setLoading(false);
-      });
-  }, [symbol]);
+  const { articles, loading, error } = useNews(symbol);
 
   if (loading) return (
     <div style={s.center}>
@@ -85,17 +60,6 @@ export default function NewsTab({ symbol }) {
       </div>
     </div>
   );
-}
-
-function formatTime(isoString) {
-  if (!isoString) return "";
-  try {
-    const diff = Math.floor((Date.now() - new Date(isoString)) / 60000);
-    if (diff < 1)    return "just now";
-    if (diff < 60)   return `${diff}m ago`;
-    if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
-    return new Date(isoString).toLocaleDateString("en-US", { month:"short", day:"numeric" });
-  } catch { return ""; }
 }
 
 const s = {
