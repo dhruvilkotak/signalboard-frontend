@@ -23,6 +23,13 @@ export const getTVSymbol = (sym, tvExchange) =>
   (tvExchange ? `${tvExchange}:${sym}` : null) || TV_MAP[sym] || `NASDAQ:${sym}`;
 
 export const tvChart = (sym, ex, iv="D", st="1") => `https://www.tradingview.com/widgetembed/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&interval=${iv}&symboledit=1&saveimage=1&toolbarbg=0d1117&studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies%1FVolume%40tv-basicstudies&theme=dark&style=${st}&timezone=America%2FNew_York&withdateranges=1&showpopupbutton=1&hideideas=1&locale=en`;
-export const tvTechnical = (sym, ex) => `https://www.tradingview.com/embed-widget/technical-analysis/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&interval=1D&colorTheme=dark&isTransparent=true&locale=en&showIntervalTabs=true`;
-export const tvSymInfo = (sym, ex) => `https://www.tradingview.com/embed-widget/symbol-info/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&colorTheme=dark&isTransparent=true&locale=en`;
-export const tvFinancials = (sym, ex) => `https://www.tradingview.com/embed-widget/financials/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&colorTheme=dark&isTransparent=true&displayMode=regular&locale=en`;
+// TradingView "embed-widget" pages read their settings from the URL hash as
+// JSON (query params are ignored — that's why these showed light and huge).
+const TV_WIDGET = "https://www.tradingview.com/embed-widget";
+export const tvWidget = (name, config) =>
+  `${TV_WIDGET}/${name}/?locale=en#${encodeURIComponent(JSON.stringify({ colorTheme: "dark", isTransparent: true, locale: "en", width: "100%", height: "100%", ...config }))}`;
+
+export const tvTechnical = (sym, ex) =>
+  tvWidget("technical-analysis", { symbol: getTVSymbol(sym, ex), interval: "1D", showIntervalTabs: true, displayMode: "single" });
+export const tvSymInfo = (sym, ex) => tvWidget("symbol-info", { symbol: getTVSymbol(sym, ex) });
+export const tvFinancials = (sym, ex) => tvWidget("financials", { symbol: getTVSymbol(sym, ex), displayMode: "regular" });
