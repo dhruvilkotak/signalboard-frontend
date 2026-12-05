@@ -17,7 +17,7 @@ function Segmented({ options, value, onChange, label }) {
   );
 }
 
-function AmountInput({ prefix, value, onChange, placeholder, label }) {
+export function AmountInput({ prefix, value, onChange, placeholder, label }) {
   return (
     <label className="sb-trade__amount">
       <span aria-hidden>{prefix}</span>
@@ -27,7 +27,7 @@ function AmountInput({ prefix, value, onChange, placeholder, label }) {
   );
 }
 
-const Line = ({ label, children, tone }) => (
+export const Line = ({ label, children, tone }) => (
   <div className="sb-trade__line"><dt>{label}</dt><dd className={tone}>{children}</dd></div>
 );
 
