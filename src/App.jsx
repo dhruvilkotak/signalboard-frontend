@@ -25,6 +25,7 @@ import DesktopShell  from "./shell/DesktopShell";
 import PhoneShell    from "./shell/PhoneShell";
 import MorePage      from "./shell/MorePage";
 import PhoneHome     from "./pages/home/PhoneHome";
+import PortfolioPage from "./pages/portfolio/PortfolioPage";
 import { TAB_FEATURE, desktopTabs } from "./shell/nav";
 
 // Wire Firebase auth into api.js immediately — eliminates token race condition
@@ -180,7 +181,9 @@ export default function App() {
         ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} onNavigate={handleTabChange} />
         : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
       {tab === "signals" && <Signals watchlist={watchlist} />}
-      {tab === "manual"  && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
+      {tab === "manual"  && (isPhone
+        ? <PortfolioPage watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={setPortfolioValue} />
+        : <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />)}
       {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "chat"    && <Chat watchlist={watchlist} fill={isPhone} />}
       {tab === "guide"   && <UserGuide />}
