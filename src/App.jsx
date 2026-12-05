@@ -26,6 +26,7 @@ import PhoneShell    from "./shell/PhoneShell";
 import MorePage      from "./shell/MorePage";
 import PhoneHome     from "./pages/home/PhoneHome";
 import TradesPage    from "./pages/portfolio/TradesPage";
+import PhoneSignals from "./pages/signals/PhoneSignals";
 import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
 import { feedStatus } from "./shell/feedStatus";
 
@@ -186,7 +187,9 @@ export default function App() {
       {tab === "prices"  && (isPhone
         ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} />
         : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
-      {tab === "signals" && <Signals watchlist={watchlist} />}
+      {tab === "signals" && (isPhone
+        ? <PhoneSignals watchlist={watchlist} onAdd={handleAdd} />
+        : <Signals watchlist={watchlist} />)}
       {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "trades"  && isPhone && <TradesPage />}
       {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
