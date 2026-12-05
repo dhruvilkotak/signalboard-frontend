@@ -113,9 +113,9 @@ describe("PhoneHome", () => {
 
   it("portfolio summary on top: total, all time, allocation, your stocks, Auto-trade link", () => {
     pfState.current = { ...pfState.current, overview: {
-      summary: { total_value: 10660.05, total_deposited: 10000, available_cash: 2335, manual_value: 3469, strategy_value: 4856 },
-      manual: { positions: [{ symbol: "AAPL", shares: 10, avg_buy_price: 300, current_price: 346.85 }] },
-      strategies: {},
+      summary: { total_value: 10660.05, total_deposited: 10000, available_cash: 2335 },
+      manual: { positions: [{ symbol: "AAPL", shares: 10, avg_buy_price: 300, current_price: 346.85 }] },   // 3468.50
+      strategies: { momentum: { allocation: { cash_in_strategy: 4856.55 }, positions: [] } },
     } };
     const onNavigate = vi.fn();
     render(<PhoneHome watchlist={["SPY"]} onAdd={vi.fn()} onNavigate={onNavigate} />);

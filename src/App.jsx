@@ -27,6 +27,7 @@ import MorePage      from "./shell/MorePage";
 import PhoneHome     from "./pages/home/PhoneHome";
 import PortfolioPage from "./pages/portfolio/PortfolioPage";
 import { TAB_FEATURE, desktopTabs } from "./shell/nav";
+import { feedStatus } from "./shell/feedStatus";
 
 // Wire Firebase auth into api.js immediately — eliminates token race condition
 setFirebaseAuth(firebaseAuth);
@@ -58,7 +59,7 @@ export default function App() {
   const [AdminPage,      setAdminPage]      = useState(null);
   const [portfolioValue, setPortfolioValue] = useState(null);
   const [tokenReady,     setTokenReady]     = useState(false);
-  const { prices, connected } = usePrices();
+  const { prices, connected, marketClosed } = usePrices();
   const isPhone = useIsPhone();
 
   // Wire token into api.js — use auth.token (already fetched by useAuth)
@@ -193,7 +194,7 @@ export default function App() {
     </>
   );
 
-  const shell = { auth, portfolioValue, connected, tab, onTab: handleTabChange, onOpenPortfolio: openPortfolio };
+  const shell = { auth, portfolioValue, feed: feedStatus({ connected, marketClosed }), tab, onTab: handleTabChange, onOpenPortfolio: openPortfolio };
 
   return (
     <AuthContext.Provider value={auth}>

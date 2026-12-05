@@ -10,6 +10,7 @@ import PhoneHeader from "./PhoneHeader";
 import PhoneShell from "./PhoneShell";
 import PhoneTabBar from "./PhoneTabBar";
 import { PHONE_TABS, desktopTabs, isMoreChild, moreItems, phoneTabFor } from "./nav";
+import { feedStatus } from "./feedStatus";
 
 const auth = (over = {}) => ({
   user: { email: "me@example.com" }, isAdmin: false, idleWarning: false, logout: vi.fn(), ...over,
@@ -64,7 +65,7 @@ describe("PhoneTabBar", () => {
 describe("PhoneHeader", () => {
   it("shows portfolio value and opens the portfolio", () => {
     const open = vi.fn();
-    render(<PhoneHeader portfolioValue={{ total_value: 10660.05 }} connected onOpenPortfolio={open} />);
+    render(<PhoneHeader portfolioValue={{ total_value: 10660.05 }} feed={feedStatus({ connected: true })} onOpenPortfolio={open} />);
     fireEvent.click(screen.getByRole("button", { name: "Open your portfolio" }));
     expect(screen.getByText("$10,660.05")).toBeInTheDocument();
     expect(open).toHaveBeenCalledOnce();
@@ -72,9 +73,14 @@ describe("PhoneHeader", () => {
   });
 
   it("hides the value until it loads and shows offline", () => {
-    render(<PhoneHeader portfolioValue={null} connected={false} />);
+    render(<PhoneHeader portfolioValue={null} feed={feedStatus({ connected: false, marketClosed: false })} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("status", { name: "Live prices offline" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Live prices offline" })).toHaveClass("is-offline");
+  });
+
+  it("market closed is grey, not 'offline'", () => {
+    render(<PhoneHeader portfolioValue={null} feed={feedStatus({ connected: false, marketClosed: true })} />);
+    expect(screen.getByRole("status", { name: /Market closed/ })).toHaveClass("is-closed");
   });
 });
 
@@ -100,7 +106,7 @@ describe("MorePage", () => {
 });
 
 describe("PhoneShell", () => {
-  const base = { portfolioValue: null, connected: true, isLocked: unlocked, onOpenPortfolio: vi.fn() };
+  const base = { portfolioValue: null, feed: feedStatus({ connected: true }), isLocked: unlocked, onOpenPortfolio: vi.fn() };
 
   it("renders the page, plan chips and tab bar", () => {
     render(<PhoneShell {...base} auth={auth()} tab="prices" onTab={vi.fn()}><p>page body</p></PhoneShell>);
@@ -147,12 +153,12 @@ describe("DesktopShell (unchanged layout)", () => {
   it("keeps header items and the top tabs", () => {
     const onTab = vi.fn(); const a = auth({ isAdmin: true, idleWarning: true });
     render(
-      <DesktopShell auth={a} portfolioValue={{ total_value: 10660.05, available_cash: 2335 }} connected={false}
+      <DesktopShell auth={a} portfolioValue={{ total_value: 10660.05, available_cash: 2335 }} feed={feedStatus({ connected: false, marketClosed: true })}
         tabs={desktopTabs({ isLocked: unlocked, isAdmin: true })} tab="prices" onTab={onTab} onOpenPortfolio={vi.fn()}>
         <p>page</p>
       </DesktopShell>,
     );
-    for (const text of ["SignalBoard", "$10660.05", "Cash: $2335", "🔴 Offline", "⏱ Signing out in 5 min", "me@example.com", "plan-chip"]) {
+    for (const text of ["SignalBoard", "$10660.05", "Cash: $2335", "⚪ Market closed", "⏱ Signing out in 5 min", "me@example.com", "plan-chip"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     fireEvent.click(screen.getByText("Manual Trades"));

@@ -13,9 +13,9 @@ vi.mock("../home/StockScreen", () => ({ default: ({ symbol, onClose }) => <div r
 import PortfolioPage from "./PortfolioPage";
 
 const OV = {
-  summary: { total_value: 10660, total_deposited: 10000, available_cash: 2335, manual_value: 1100, strategy_value: 7225 },
+  summary: { total_value: 10660, total_deposited: 10000, available_cash: 2335 },
   manual: { positions: [{ symbol: "ORCL", shares: 10, avg_buy_price: 100, current_price: 108 }] },
-  strategies: {},
+  strategies: { momentum: { allocation: { cash_in_strategy: 7225 }, positions: [] } },   // 2335 + ORCL 1100 + 7225
 };
 const trades = Array.from({ length: 14 }, (_, i) => ({
   action: i % 2 ? "SELL" : "BUY", symbol: `S${i}`, trigger: i === 3 ? "hard_stop" : "manual",

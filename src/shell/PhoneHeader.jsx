@@ -1,10 +1,11 @@
 // shell/PhoneHeader.jsx — compact top bar on phones:
-// logo · portfolio value (opens your portfolio) · AI chat · live-feed dot.
+// logo · portfolio value (opens your portfolio) · AI chat · feed dot
+// (green live, grey market closed, red offline).
 import { Lock, MessageCircle } from "lucide-react";
 import { money } from "../lib/format";
 import "./PhoneHeader.css";
 
-export default function PhoneHeader({ portfolioValue, connected, onOpenPortfolio, onOpenChat, chatLocked }) {
+export default function PhoneHeader({ portfolioValue, feed = { state: "offline", label: "Offline", aria: "Live prices offline" }, onOpenPortfolio, onOpenChat, chatLocked }) {
   return (
     <header className="sb-phead">
       <span className="sb-phead__logo">SignalBoard</span>
@@ -27,10 +28,10 @@ export default function PhoneHeader({ portfolioValue, connected, onOpenPortfolio
           </button>
         )}
         <span
-          className={connected ? "sb-phead__dot is-live" : "sb-phead__dot"}
+          className={`sb-phead__dot is-${feed.state}`}
           role="status"
-          aria-label={connected ? "Live prices connected" : "Live prices offline"}
-          title={connected ? "Live" : "Offline"}
+          aria-label={feed.aria}
+          title={feed.label}
         />
       </div>
     </header>

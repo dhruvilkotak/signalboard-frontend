@@ -10,7 +10,7 @@ import PlanChips from "./PlanChips";
 import { isMoreChild, phoneTabFor } from "./nav";
 import "./PhoneShell.css";
 
-export default function PhoneShell({ auth, portfolioValue, connected, tab, onTab, isLocked, onOpenPortfolio, children }) {
+export default function PhoneShell({ auth, portfolioValue, feed, tab, onTab, isLocked, onOpenPortfolio, children }) {
   const lastPage = useRef("prices");
   if (tab !== "chat") lastPage.current = tab;
 
@@ -22,7 +22,7 @@ export default function PhoneShell({ auth, portfolioValue, connected, tab, onTab
     <div className="sb-pshell">
       <PhoneHeader
         portfolioValue={portfolioValue}
-        connected={connected}
+        feed={feed}
         onOpenPortfolio={onOpenPortfolio}
         onOpenChat={() => onTab("chat")}
         chatLocked={isLocked("ai_chat")}
