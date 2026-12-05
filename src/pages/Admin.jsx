@@ -17,6 +17,7 @@ import RolesPanel from "../components/admin/RolesPanel";
 import CouponsPanel from "../components/admin/CouponsPanel";
 import AnnouncePanel from "../components/admin/AnnouncePanel";
 import SignalEngineControl from "../components/admin/SignalEngineControl";
+import { useIsPhone } from "../hooks/useMediaQuery";
 
 const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 
@@ -31,16 +32,17 @@ function generateCode() {
 export default function Admin() {
   const { user } = useAuthContext();
   const [activeTab, setActiveTab] = useState("pending");
+  const isPhone = useIsPhone();   // phones: tabs scroll sideways, wide tables scroll inside the card
 
   return (
-    <div style={wrap}>
-      <div style={header}>
+    <div style={isPhone ? { ...wrap, maxWidth: "100%", overflowX: "hidden" } : wrap}>
+      <div style={isPhone ? { ...header, flexWrap: "wrap", gap: 8 } : header}>
         <h1 style={title}>⚙ Admin Panel</h1>
         <span style={badge}>{user?.email}</span>
       </div>
 
       {/* Sub-tabs */}
-      <div style={tabBar}>
+      <div style={isPhone ? { ...tabBar, overflowX: "auto", scrollbarWidth: "none", margin: "0 -4px 1rem", padding: "0 4px" } : tabBar}>
         {[
           { id: "pending", label: "👤 Pending Users" },
           { id: "invites", label: "📨 Invites" },
@@ -56,13 +58,13 @@ export default function Admin() {
         ].map(t => (
           <button
             key={t.id}
-            style={{ ...tabBtn, ...(activeTab === t.id ? tabBtnActive : {}) }}
+            style={{ ...tabBtn, ...(isPhone ? { flexShrink: 0, whiteSpace: "nowrap", padding: "8px 12px" } : {}), ...(activeTab === t.id ? tabBtnActive : {}) }}
             onClick={() => setActiveTab(t.id)}
           >{t.label}</button>
         ))}
       </div>
 
-      <div style={content}>
+      <div style={isPhone ? { ...content, padding: "1rem", overflowX: "auto" } : content}>
         {activeTab === "pending" && <PendingUsers />}
         {activeTab === "invites" && <InviteManager />}
         {activeTab === "tickers" && <TickerManager />}
