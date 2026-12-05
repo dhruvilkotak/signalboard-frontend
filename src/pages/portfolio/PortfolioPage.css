@@ -24,17 +24,6 @@
 .sb-pt__stats dt { font-size: 10.5px; color: var(--sb-muted); }
 .sb-pt__stats dd { margin: 2px 0 0; font-size: var(--sb-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.sb-pt__daily { margin: var(--sb-3) 0; }
-.sb-pt__bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: var(--sb-2); }
-.sb-pt__bar {
-  flex: 1; height: 100%; display: flex; align-items: flex-end; padding: 0;
-  border: 0; background: none; cursor: pointer; border-radius: 3px;
-}
-.sb-pt__bar span { display: block; width: 100%; border-radius: 3px 3px 0 0; opacity: 0.55; }
-.sb-pt__bar.is-up span { background: var(--sb-up); }
-.sb-pt__bar.is-down span { background: var(--sb-down); }
-.sb-pt__bar.is-on span { opacity: 1; }
-.sb-pt__bar:focus-visible { outline: 2px solid var(--sb-brand); }
 
 .sb-pt__filters { display: flex; gap: var(--sb-2); overflow-x: auto; scrollbar-width: none; margin: var(--sb-3) calc(-1 * var(--sb-3)); padding: 0 var(--sb-3); }
 .sb-pt__filters::-webkit-scrollbar { display: none; }

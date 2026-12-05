@@ -1,8 +1,7 @@
 // pages/portfolio/PortfolioParts.jsx — building blocks of the phone
-// Portfolio page: money split, open positions, history stats and daily bars.
-import { useState } from "react";
+// Portfolio page: money split, open positions, history stats.
 import { money, signedMoney } from "../../lib/format";
-import { Change, cx } from "../../ui";
+import { Change } from "../../ui";
 
 export function MoneySplit({ sum, deposited }) {
   const cells = [["Cash", sum.cash], ["Your stocks", sum.stocks], ["Auto-trade", sum.auto]];
@@ -50,32 +49,5 @@ export function StatsStrip({ stats }) {
     <dl className="sb-pt__stats">
       {items.map(([l, v, tone]) => <div key={l}><dt>{l}</dt><dd className={tone}>{v}</dd></div>)}
     </dl>
-  );
-}
-
-/** Up/down bars for realized P&L per day, oldest → newest. Tap a bar for details. */
-export function DailyBars({ days }) {
-  const [picked, setPicked] = useState(null);
-  if (!days.length) return null;
-  const list = [...days].reverse();
-  const max = Math.max(...list.map((d) => Math.abs(d.pnl)), 1);
-  const shown = picked ?? list[list.length - 1];
-  return (
-    <div className="sb-pt__daily">
-      <p className="sb-pt__small sb-pt__muted">
-        Daily realized P&L · <b className={shown.pnl >= 0 ? "sb-up" : "sb-down"}>{signedMoney(shown.pnl)}</b> on {shown.day}
-        {" "}({shown.trades} sale{shown.trades === 1 ? "" : "s"})
-      </p>
-      <div className="sb-pt__bars" role="group" aria-label="Daily realized profit">
-        {list.map((d) => (
-          <button key={d.day} type="button" aria-pressed={shown.day === d.day}
-                  aria-label={`${d.day}: ${signedMoney(d.pnl)}`}
-                  className={cx("sb-pt__bar", d.pnl >= 0 ? "is-up" : "is-down", shown.day === d.day && "is-on")}
-                  onClick={() => setPicked(d)}>
-            <span style={{ height: `${Math.max(6, (Math.abs(d.pnl) / max) * 100)}%` }} />
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

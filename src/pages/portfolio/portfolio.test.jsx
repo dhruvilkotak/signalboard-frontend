@@ -7,6 +7,7 @@ vi.mock("../../features/portfolio/useTradeHistory", () => ({ useTradeHistory: ()
 vi.mock("../../features/quotes/usePrices", () => ({
   usePrices: () => ({ prices: { ORCL: { price: 110, change_amt: 1 } }, status: "live", lastUpdate: new Date(), refresh: vi.fn() }),
 }));
+vi.mock("./PortfolioChart", () => ({ default: ({ total }) => <p>chart {total}</p> }));
 vi.mock("../home/StockScreen", () => ({ default: ({ symbol, onClose }) => <div role="dialog" aria-label={symbol}><button onClick={onClose}>Back</button></div> }));
 
 import PortfolioPage from "./PortfolioPage";
@@ -31,8 +32,7 @@ describe("PortfolioPage (phone)", () => {
   it("total, all-time, money split, positions", () => {
     const onUpdate = vi.fn();
     render(<PortfolioPage watchlist={[]} onAdd={vi.fn()} onPortfolioUpdate={onUpdate} />);
-    expect(screen.getByText("$10,660.00")).toBeInTheDocument();
-    expect(screen.getByText("+$660.00 (+6.60%)")).toBeInTheDocument();
+    expect(screen.getByText("chart 10660")).toBeInTheDocument();
     expect(screen.getByText("Deposited $10,000.00 · paper money only")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ORCL, $1,100.00, +$100.00 total return" })).toBeInTheDocument();
     expect(onUpdate).toHaveBeenCalledWith(OV.summary);

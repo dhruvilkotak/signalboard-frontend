@@ -196,6 +196,7 @@ export const getPortfolioTransactions = (limit = 50)   => get(`/api/portfolio/tr
 // Manual trades — no strategy needed
 export const getManualPositions       = ()             => get("/api/portfolio/manual/positions");
 export const getManualTrades          = (limit = 50)   => get(`/api/portfolio/manual/trades?limit=${limit}`);
+export const getPortfolioHistory      = (range = "1M") => get(`/api/portfolio/history?range=${encodeURIComponent(range)}`);
 export const manualBuy                = (symbol, { amountUsd, shares } = {}) =>
   post("/api/portfolio/manual/buy", {
     symbol,

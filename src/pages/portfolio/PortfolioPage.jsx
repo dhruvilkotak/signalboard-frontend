@@ -1,21 +1,21 @@
 // pages/portfolio/PortfolioPage.jsx — the Portfolio tab on phones:
-// total and all-time change, where the money sits, open positions (tap to
-// open the stock and trade there), and trade history with stats, daily P&L,
-// filters, CSV export and details. Desktop keeps Trader view="manual".
+// account value (line chart over what you put in), where the money sits,
+// open positions (tap to open the stock and trade there), and trade history
+// with stats, filters, CSV export and details. Desktop keeps Trader view="manual".
 import { useEffect, useMemo, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { heldSymbols, portfolioSummary } from "../../features/portfolio/summary";
 import {
-  HISTORY_FILTERS, TRADE_COLS, csvName, dailyPnl, downloadCSV, filterTrades, toCSV, tradeStats,
+  HISTORY_FILTERS, TRADE_COLS, csvName, downloadCSV, filterTrades, toCSV, tradeStats,
 } from "../../features/portfolio/tradeHistory";
 import { useOverview } from "../../features/portfolio/useOverview";
 import { useTradeHistory } from "../../features/portfolio/useTradeHistory";
 import { usePrices } from "../../features/quotes/usePrices";
-import { money } from "../../lib/format";
 import { Button, Change, Skeleton, cx } from "../../ui";
 import StockScreen from "../home/StockScreen";
 import { WATCHLIST_LIMIT } from "../home/SearchScreen";
-import { DailyBars, MoneySplit, PositionRow, StatsStrip } from "./PortfolioParts";
+import { MoneySplit, PositionRow, StatsStrip } from "./PortfolioParts";
+import PortfolioChart from "./PortfolioChart";
 import { TradeItem, TradeSheet } from "./TradeList";
 import "../home/PhoneHome.css";
 import "../stock/trade/trade.css";
@@ -41,7 +41,6 @@ export default function PortfolioPage({ watchlist = [], onAdd, onPortfolioUpdate
   const positions = pf.overview?.manual?.positions ?? [];
   const filtered = useMemo(() => filterTrades(history.trades, filter), [history.trades, filter]);
   const stats = useMemo(() => tradeStats(history.trades), [history.trades]);
-  const days = useMemo(() => dailyPnl(history.trades, 10), [history.trades]);
   const totalPnl = positions.reduce((a, p) => {
     const live = prices[p.symbol]?.price ?? p.current_price ?? 0;
     return a + (live - (p.avg_buy_price ?? 0)) * p.shares;
@@ -81,8 +80,9 @@ export default function PortfolioPage({ watchlist = [], onAdd, onPortfolioUpdate
           <RefreshCw size={18} className={cx(refreshing && "sb-spin")} aria-hidden />
         </button>
       </div>
-      <p className="sb-pt__total">{money(sum.total)}</p>
-      <p className="sb-pt__line"><Change amount={sum.allTime} pct={sum.allTimePct} /> <span>All time</span></p>
+      <PortfolioChart total={sum.total} allTime={sum.allTime} allTimePct={sum.allTimePct}
+                      deposits={(pf.overview.summary.total_deposited ?? 0) - (pf.overview.summary.total_withdrawn ?? 0)}
+                      historySince={pf.overview.summary.history_since} />
       <MoneySplit sum={sum} deposited={pf.overview.summary.total_deposited ?? 0} />
 
       <section className="sb-pt__sec" aria-labelledby="sb-pt-pos">
@@ -117,7 +117,6 @@ export default function PortfolioPage({ watchlist = [], onAdd, onPortfolioUpdate
         ) : (
           <>
             {stats.closed > 0 && <StatsStrip stats={stats} />}
-            <DailyBars days={days} />
             <div className="sb-pt__filters" role="group" aria-label="Filter trades">
               {HISTORY_FILTERS.map((f) => (
                 <button key={f.id} type="button" aria-pressed={filter === f.id}
