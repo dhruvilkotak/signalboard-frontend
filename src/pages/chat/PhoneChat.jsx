@@ -22,7 +22,9 @@ export default function PhoneChat({ watchlist = [], initialSymbol = "" }) {
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
-  useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" }); }, [messages.length, loading]);
+  useEffect(() => {
+    if (messages.length) endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }, [messages.length, loading]);
 
   const submit = (e) => {
     e?.preventDefault();

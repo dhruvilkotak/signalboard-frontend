@@ -132,9 +132,11 @@ export default function Chat({ watchlist = [], fill = false, initialSymbol = "" 
   const bottomRef = useRef(null);
   const inputRef  = useRef(null);
 
+  // Scroll to the newest message, but not on first load (that scrolled the
+  // whole page down and hid the app header).
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+    if (chat.messages.length) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chat.messages.length]);
 
   const send = (question) => {
     if (chat.send(question || input) && !question) setInput("");
