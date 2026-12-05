@@ -30,7 +30,7 @@ export default function HomePortfolio({ pf, sum, prices, onOpenStock }) {
   return (
     <section className="sb-hp" aria-label="Portfolio">
       <p className="sb-hp__label">Paper portfolio</p>
-      <PortfolioChart total={sum.total} allTime={sum.allTime} allTimePct={sum.allTimePct}
+      <PortfolioChart total={sum.total}
                       today={sum.today} todayPct={sum.todayPct}
                       deposits={(s.total_deposited ?? 0) - (s.total_withdrawn ?? 0)}
                       historySince={s.history_since} />
