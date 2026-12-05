@@ -8,7 +8,7 @@
 .sb-pt__h1 { margin: 0; font-size: var(--sb-fs-xl); font-weight: 600; }
 .sb-pt__h2 { margin: 0; font-size: var(--sb-fs-lg); font-weight: 600; }
 .sb-pt__total { margin: var(--sb-1) 0; font-size: 34px; font-weight: 600; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
-.sb-pt__line { margin: 0 0 var(--sb-4); font-size: var(--sb-fs-sm); font-weight: 500; }
+.sb-pt__line { margin: 0 0 2px; font-size: var(--sb-fs-sm); font-weight: 500; }
 .sb-pt__line span:last-child { color: var(--sb-muted); font-weight: 400; }
 .sb-pt__ret { font-size: var(--sb-fs-xs); font-weight: 600; }
 .sb-pt__sec { margin-top: var(--sb-6); }
@@ -49,3 +49,8 @@
   margin: var(--sb-3) 0 0; padding: var(--sb-3); border-radius: var(--sb-radius);
   background: var(--sb-bg); color: var(--sb-muted); font-size: var(--sb-fs-sm); line-height: 1.5;
 }
+
+/* Home portfolio section */
+.sb-hp { margin: var(--sb-4) 0 var(--sb-6); }
+.sb-hp__label { margin: 0; font-size: var(--sb-fs-sm); color: var(--sb-muted); }
+.sb-hp__err { margin: var(--sb-4) 0; color: var(--sb-amber); font-size: var(--sb-fs-sm); }

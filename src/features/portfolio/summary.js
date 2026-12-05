@@ -55,24 +55,5 @@ export function portfolioSummary(overview, prices = {}) {
   };
 }
 
-/** Your own stocks for the "Your stocks" list, biggest first. */
-export function holdings(overview, prices = {}) {
-  return (overview?.manual?.positions ?? [])
-    .map((p) => {
-      const q = prices[p.symbol];
-      const price = q?.price ?? p.current_price ?? 0;
-      return {
-        symbol: p.symbol,
-        name: q?.name,
-        shares: p.shares,
-        value: price * p.shares,
-        changePct: q?.change_pct ?? null,
-        spark: q?.spark,
-        prevClose: q?.prev_close,
-      };
-    })
-    .sort((a, b) => b.value - a.value);
-}
-
 /** Symbols you hold, to fetch quotes for. */
 export const heldSymbols = (overview) => [...new Set(allPositions(overview).map((p) => p.symbol))];

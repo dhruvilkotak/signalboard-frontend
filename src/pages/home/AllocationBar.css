@@ -1,0 +1,10 @@
+.sb-pf__alloc { margin: var(--sb-4) 0 var(--sb-2); }
+.sb-pf__bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--sb-line); }
+.sb-pf__seg { display: block; height: 100%; }
+.sb-pf__seg--cash { background: var(--sb-muted); }
+.sb-pf__seg--stocks { background: var(--sb-brand); }
+.sb-pf__seg--auto { background: var(--sb-blue); }
+.sb-pf__legend { display: flex; flex-wrap: wrap; gap: var(--sb-1) var(--sb-4); margin: var(--sb-2) 0 0; padding: 0; list-style: none; font-size: var(--sb-fs-xs); color: var(--sb-muted); }
+.sb-pf__legend li { display: inline-flex; align-items: center; gap: 6px; }
+.sb-pf__legend b { color: var(--sb-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-pf__key { width: 8px; height: 8px; border-radius: 2px; }

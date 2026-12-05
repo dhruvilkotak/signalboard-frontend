@@ -11,7 +11,7 @@ import "./PortfolioChart.css";
 const RANGE_WORDS = { "1W": "Past week", "1M": "Past month", "3M": "Past 3 months", YTD: "This year",
                       "1Y": "Past year", "5Y": "Past 5 years", ALL: "All time" };
 
-export default function PortfolioChart({ total, deposits, allTime, allTimePct, historySince }) {
+export default function PortfolioChart({ total, deposits, allTime, allTimePct, today, todayPct, historySince }) {
   const [range, setRange] = useState("1M");
   const [scrub, setScrub] = useState(null);
   const hist = usePortfolioHistory(range);
@@ -30,6 +30,7 @@ export default function PortfolioChart({ total, deposits, allTime, allTimePct, h
       ) : (
         <>
           <p className="sb-pt__line"><Change amount={allTime} pct={allTimePct} /> <span>All time</span></p>
+          {today != null && <p className="sb-pt__line"><Change amount={today} pct={todayPct} /> <span>Today</span></p>}
           {change && range !== "ALL" && (
             <p className="sb-pt__line"><Change amount={change.amount} pct={change.pct} /> <span>{RANGE_WORDS[range]}</span></p>
           )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allPositions, heldSymbols, holdings, portfolioSummary } from "./summary";
+import { allPositions, heldSymbols, portfolioSummary } from "./summary";
 
 const overview = {
   summary: { total_value: 9999, total_deposited: 10000, available_cash: 2335 },
@@ -45,11 +45,6 @@ describe("portfolio summary", () => {
     expect(portfolioSummary(null)).toBeNull();
   });
 
-  it("holdings: your own stocks, biggest first, live value", () => {
-    const h = holdings(overview, prices);
-    expect(h.map((x) => x.symbol)).toEqual(["AAPL", "ORCL"]);
-    expect(h[1]).toMatchObject({ value: 1100, changePct: 1.4, name: "Oracle" });
-  });
 
   it("symbols to fetch include Auto-trade holdings", () => {
     expect(heldSymbols(overview).sort()).toEqual(["AAPL", "NVDA", "ORCL"]);

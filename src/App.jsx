@@ -25,8 +25,8 @@ import DesktopShell  from "./shell/DesktopShell";
 import PhoneShell    from "./shell/PhoneShell";
 import MorePage      from "./shell/MorePage";
 import PhoneHome     from "./pages/home/PhoneHome";
-import PortfolioPage from "./pages/portfolio/PortfolioPage";
-import { TAB_FEATURE, desktopTabs } from "./shell/nav";
+import TradesPage    from "./pages/portfolio/TradesPage";
+import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
 import { feedStatus } from "./shell/feedStatus";
 
 // Wire Firebase auth into api.js immediately — eliminates token race condition
@@ -136,8 +136,12 @@ export default function App() {
 
   useEffect(() => { if (access) setAccessNotice(null); }, [access]);
 
-  // "More" only exists on phones; if the window widens, fall back to Live Prices.
-  useEffect(() => { if (!isPhone && tab === "more") setTab("prices"); }, [isPhone, tab]);
+  // Phone and desktop have different pages for the same things; keep the
+  // open page sensible if the window changes size (see shell/nav.js).
+  useEffect(() => {
+    const other = (isPhone ? PHONE_PAGE_FOR : DESKTOP_PAGE_FOR)[tab];
+    if (other) setTab(other);
+  }, [isPhone, tab]);
 
   useEffect(() => {
     if (auth.isAdmin && !AdminPage) {
@@ -166,7 +170,8 @@ export default function App() {
   if (!auth.user) return <Login onGoogle={auth.loginGoogle} error={auth.error} loading={auth.loading} />;
   if (auth.isPending) return <PendingScreen user={auth.user} />;
 
-  const openPortfolio = () => handleTabChange(hasFeature("autotrader") ? "trader" : "manual");
+  // Header value: desktop opens Auto-Trader / Manual Trades; phones go Home (portfolio is there)
+  const openPortfolio = () => handleTabChange(isPhone ? "prices" : hasFeature("autotrader") ? "trader" : "manual");
 
   const page = (
     <>
@@ -179,12 +184,11 @@ export default function App() {
       <BillingReturnNotice />
       <LiquidationNotice />
       {tab === "prices"  && (isPhone
-        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} onNavigate={handleTabChange} />
+        ? <PhoneHome watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} />
         : <LiveDashboard watchlist={watchlist} onAdd={handleAdd} onRemove={handleRemove} prices={prices} tokenReady={tokenReady} />)}
       {tab === "signals" && <Signals watchlist={watchlist} />}
-      {tab === "manual"  && (isPhone
-        ? <PortfolioPage watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={setPortfolioValue} />
-        : <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />)}
+      {tab === "manual"  && !isPhone && <Trader view="manual" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
+      {tab === "trades"  && isPhone && <TradesPage />}
       {tab === "trader"  && <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />}
       {tab === "chat"    && <Chat watchlist={watchlist} fill={isPhone} />}
       {tab === "guide"   && <UserGuide />}

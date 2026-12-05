@@ -1,9 +1,9 @@
 // shell/PhoneShell.jsx — phone layout: compact header, plan chips, the page,
 // and the bottom tab bar. Pages opened from More get a "‹ More" back link.
-// AI Chat opens full screen from the header; closing returns to the last page.
-import { useRef } from "react";
+// Chat is a tab: its page gets a fixed height so the message box sits just
+// above the tab bar.
 import { ChevronLeft } from "lucide-react";
-import ChatScreen from "./ChatScreen";
+import { cx } from "../ui";
 import PhoneHeader from "./PhoneHeader";
 import PhoneTabBar from "./PhoneTabBar";
 import PlanChips from "./PlanChips";
@@ -11,22 +11,11 @@ import { isMoreChild, phoneTabFor } from "./nav";
 import "./PhoneShell.css";
 
 export default function PhoneShell({ auth, portfolioValue, feed, tab, onTab, isLocked, onOpenPortfolio, children }) {
-  const lastPage = useRef("prices");
-  if (tab !== "chat") lastPage.current = tab;
-
-  if (tab === "chat") {
-    return <ChatScreen onClose={() => onTab(lastPage.current)}>{children}</ChatScreen>;
-  }
-
+  const fixed = tab === "chat";
   return (
-    <div className="sb-pshell">
-      <PhoneHeader
-        portfolioValue={portfolioValue}
-        feed={feed}
-        onOpenPortfolio={onOpenPortfolio}
-        onOpenChat={() => onTab("chat")}
-        chatLocked={isLocked("ai_chat")}
-      />
+    <div className={cx("sb-pshell", fixed && "is-fixed")}>
+      {/* On Home the big live total is right there, so the pill would only repeat it */}
+      <PhoneHeader portfolioValue={tab === "prices" ? null : portfolioValue} feed={feed} onOpenPortfolio={onOpenPortfolio} />
       <div className="sb-pshell__chips"><PlanChips /></div>
       {auth.idleWarning && <div className="sb-pshell__idle" role="alert">⏱ Signing out in 5 min</div>}
 

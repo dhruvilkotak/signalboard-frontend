@@ -57,3 +57,11 @@ describe("PortfolioChart", () => {
     expect(screen.getByText("Couldn’t load history; showing today only.")).toBeInTheDocument();
   });
 });
+
+describe("PortfolioChart today line", () => {
+  it("shows Today when given", () => {
+    render(<PortfolioChart {...props} today={-82.47} todayPct={-0.77} />);
+    expect(screen.getByText("-$82.47 (-0.77%)")).toBeInTheDocument();
+    expect(screen.getByText("Today")).toBeInTheDocument();
+  });
+});
