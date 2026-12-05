@@ -1,0 +1,10 @@
+/* User guide on phones: app font, chips scroll sideways, nothing wider than
+   the screen. (Inline styles set the desktop look, so these need !important.) */
+.sb-guide.is-phone, .sb-guide.is-phone * { font-family: var(--sb-font) !important; letter-spacing: normal !important; }
+.sb-guide.is-phone { max-width: 100% !important; overflow-x: hidden; }
+.sb-guide.is-phone .sb-guide__nav {
+  overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px 4px;
+}
+.sb-guide.is-phone .sb-guide__nav::-webkit-scrollbar { display: none; }
+.sb-guide.is-phone .sb-guide__nav button { flex-shrink: 0; white-space: nowrap; border-radius: 999px !important; }
+.sb-guide.is-phone [style*="grid-template-columns: 60px 1fr 1fr"] { grid-template-columns: 1fr !important; }

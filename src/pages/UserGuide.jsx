@@ -2,6 +2,8 @@
 // How to use SignalBoard — for family & friends onboarding
 
 import { useState } from "react";
+import { useIsPhone } from "../hooks/useMediaQuery";
+import "./UserGuide.css";
 
 const MONO = "'IBM Plex Mono', monospace";
 const GREEN = "#3fb950";
@@ -38,38 +40,38 @@ const sections = [
   {
     id: "tabs",
     icon: "🗂",
-    title: "The 4 Main Tabs",
+    title: "The Main Tabs",
     content: [
       {
         type: "tab_list",
         items: [
           {
-            tab: "Live Prices",
+            tab: "Live Prices · Home on phones",
             icon: "📈",
             color: GREEN,
-            desc: "Real-time prices for all stocks in your watchlist. Updated every 5 seconds via WebSocket. Click any stock to see its chart, news, and AI signal.",
-            tips: ["Add stocks via the search bar (top right)", "25 symbol limit total", "Click a ticker to open its detail panel"],
+            desc: "Live prices for every stock in your watchlist. On phones, Home also shows your paper portfolio, its value chart and your stocks. Open any stock for its chart, news, AI signal and Trade.",
+            tips: ["Add stocks with the search bar", "Up to 50 stocks in your watchlist", "Tap or click a stock to open it"],
           },
           {
-            tab: "AI Signals",
+            tab: "AI Signals · Signals on phones",
             icon: "🤖",
             color: BLUE,
             desc: "The signal feed — one card per symbol showing BUY/SELL signals with HIGH confidence. Generated every market session (pre-market, market hours, post-market). Only HIGH confidence BUY/SELL signals appear here.",
-            tips: ["Click a card to expand bull/bear case, key factors, insider activity", "📋 History button shows all past signals for that stock", "Signals expire at end of each session — fresh analysis every session"],
+            tips: ["Open a signal for the bull/bear case, key factors and insider activity", "History shows all past signals for that stock", "Signals expire at end of each session — fresh analysis every session"],
           },
           {
-            tab: "Auto-Trader",
+            tab: "Auto-Trader · Auto-trade on phones",
             icon: "⚡",
             color: AMBER,
-            desc: "Automated virtual trading. Choose a strategy, allocate virtual funds, and the AI manages buys and sells automatically based on signals. Also has a Manual Trades section for your own picks.",
-            tips: ["Start small — allocate $100-$500 to test a strategy", "Stop-loss runs every 60 seconds to protect positions", "Manual trades use your available cash directly — no strategy needed"],
+            desc: "Automated virtual trading. Choose a strategy, add virtual funds, and the AI manages buys and sells automatically based on signals. Tap a stock in a strategy to see when it would be sold.",
+            tips: ["Start small — add $100-$500 to test a strategy", "Stop-loss runs every 60 seconds to protect positions", "Your own trades: Manual Trades on desktop, More → Trades on phones"],
           },
           {
-            tab: "AI Chat",
+            tab: "AI Chat · Chat on phones",
             icon: "💬",
             color: "#a371f7",
             desc: "Ask any question about a stock — earnings, analyst targets, recent news, technical setup. Claude searches the web and gives you a real analyst-style answer.",
-            tips: ["Rate limited to 10 messages/minute", "Works best when you have a stock selected in Live Prices", "Not financial advice — use for research only"],
+            tips: ["Rate limited to 10 messages/minute", "Pick a stock (or tap Ask AI on a stock page) for sharper answers", "Not financial advice — use for research only"],
           },
         ],
       },
@@ -133,13 +135,13 @@ const sections = [
       {
         type: "steps",
         items: [
-          { step: 1, title: "Check the Signal Feed", desc: "Go to AI Signals → see what stocks have HIGH confidence BUY/SELL signals today. Read the bull/bear case to understand why." },
-          { step: 2, title: "Browse Live Prices", desc: "Go to Live Prices → click a stock → open the AI Signal tab to generate an on-demand signal for any stock in your watchlist." },
-          { step: 3, title: "Choose a Strategy", desc: "Go to Auto-Trader → read each strategy's description → pick one that matches your risk comfort level." },
+          { step: 1, title: "Check the Signal Feed", desc: "Go to AI Signals (Signals on phones) → see what stocks have HIGH confidence BUY/SELL signals today. Read the bull/bear case to understand why." },
+          { step: 2, title: "Browse Live Prices", desc: "Go to Live Prices (Home on phones) → open a stock → AI Signal to generate an on-demand signal for any stock." },
+          { step: 3, title: "Choose a Strategy", desc: "Go to Auto-Trader (Auto-trade on phones) → read each strategy's description → pick one that matches your risk comfort level." },
           { step: 4, title: "Accept the Agreement", desc: "Read and accept the paper trading disclaimer. All checkboxes must be confirmed before you can start." },
-          { step: 5, title: "Allocate Virtual Funds", desc: "Click 'Allocate Funds to Start' → enter an amount from your $10,000 virtual cash. Start with $100–$500 to experiment." },
+          { step: 5, title: "Allocate Virtual Funds", desc: "Click 'Allocate Funds to Start' (desktop) or 'Start with funds' (phones) → enter an amount from your $10,000 virtual cash. Start with $100–$500 to experiment." },
           { step: 6, title: "Watch It Trade", desc: "The auto-trader runs automatically. Check back to see positions open, stop-losses trigger, and P&L update in real time." },
-          { step: 7, title: "Try Manual Trades", desc: "In the My Manual Trades tab, you can manually BUY any stock from your available cash — no strategy needed." },
+          { step: 7, title: "Try Manual Trades", desc: "Open any stock and use Trade (phones) or its Portfolio tab (desktop) to buy with your available cash — no strategy needed. Your history is in Manual Trades or More → Trades." },
         ],
       },
     ],
@@ -153,7 +155,7 @@ const sections = [
         type: "limit_list",
         items: [
           { icon: "💰", label: "Starting Virtual Cash", value: "$10,000", note: "Cannot deposit or withdraw. Fixed starting amount." },
-          { icon: "📋", label: "Watchlist Limit", value: "25 symbols", note: "Including the 13 default tickers. Remove one to add another." },
+          { icon: "📋", label: "Watchlist Limit", value: "50 symbols", note: "Remove one to add another." },
           { icon: "🤖", label: "On-Demand Signals", value: "5 per minute", note: "Rate limited to prevent API abuse. Wait 60s if hit." },
           { icon: "💬", label: "AI Chat", value: "10 per minute", note: "Rate limited per user. Resets every 60 seconds." },
           { icon: "📊", label: "Signal Feed", value: "HIGH confidence only", note: "Only BUY/SELL with HIGH confidence appear. HOLD/LOW filtered out." },
@@ -383,9 +385,10 @@ function renderContent(block, i) {
 export default function UserGuide() {
   const [active, setActive] = useState("what");
   const current = sections.find(s => s.id === active);
+  const isPhone = useIsPhone();   // phones: one column, section chips scroll sideways
 
   return (
-    <div style={{ maxWidth: 780, margin: "0 auto", padding: "0 4px" }}>
+    <div className={isPhone ? "sb-guide is-phone" : "sb-guide"} style={{ maxWidth: 780, margin: "0 auto", padding: "0 4px" }}>
 
       {/* Header */}
       <div style={{
@@ -405,12 +408,13 @@ export default function UserGuide() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: isPhone ? "minmax(0, 1fr)" : "200px 1fr", gap: 12 }}>
 
-        {/* Sidebar nav */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        {/* Sidebar nav (a sideways chip row on phones) */}
+        <div className="sb-guide__nav" role="tablist" aria-label="Guide sections"
+             style={{ display: "flex", flexDirection: isPhone ? "row" : "column", gap: 4 }}>
           {sections.map(s => (
-            <button key={s.id} onClick={() => setActive(s.id)} style={{
+            <button key={s.id} role="tab" aria-selected={active === s.id} onClick={() => setActive(s.id)} style={{
               fontFamily: MONO, fontSize: 11, textAlign: "left",
               padding: "8px 12px", borderRadius: 8, cursor: "pointer",
               background: active === s.id ? "#1f6feb20" : "transparent",
