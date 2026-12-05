@@ -40,7 +40,7 @@ export default function PhoneAdmin() {
 
       {section && (
         <FullScreen title={section.label} back onClose={() => { setOpen(null); reload(); }} closeLabel="Back to Admin">
-          <div className="sb-adm__panel"><section.Panel /></div>
+          <div className="sb-adm__panel">{section.PhonePanel ? <section.PhonePanel /> : <section.Panel />}</div>
         </FullScreen>
       )}
     </div>

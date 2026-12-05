@@ -1,94 +1,10 @@
 // components/admin/PendingUsers.jsx — Users waiting for approval: approve or reject.
-// (Moved out of pages/Admin.jsx unchanged; used by desktop and phone Admin.)
-import { useState, useEffect } from "react";
-import { db, auth } from "../../lib/firebase";
-import { useAuthContext } from "../../App";
+// Desktop view; logic in features/admin/usePendingUsers (phones: PendingUsersPhone).
+import { usePendingUsers } from "../../features/admin/usePendingUsers";
 import { empty, table, th, tr, td, helpText } from "./adminStyles";
 
 export default function PendingUsers() {
-  const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
-  const [users,   setUsers]   = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [msg,     setMsg]     = useState(null);
-  const { user: adminUser } = useAuthContext();
-
-  useEffect(() => { loadPending(); }, []);
-
-  async function loadPending() {
-    try {
-      const { collection, query, where, getDocs } = await import("firebase/firestore");
-      const q = query(collection(db, "users"), where("status", "==", "pending"));
-      const snap = await getDocs(q);
-      setUsers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function approve(uid, email, name) {
-    if (!confirm(`Approve ${name} (${email})?`)) return;
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/approve`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ uid, email, name }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Failed to approve user");
-      if (data.email_sent) {
-        setMsg({ type: "success", text: `✅ ${name} approved! Email sent to ${email}.` });
-      } else {
-        setMsg({
-          type: "warning",
-          text: `✅ ${name} approved but email failed to send.`,
-          action: { label: "Retry Email", uid, email, name },
-        });
-      }
-      await loadPending();
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Approval failed: ${e.message}` });
-    }
-  }
-
-  async function retryEmail(uid, email, name) {
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/approve`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ uid, email, name }),
-      });
-      const data = await res.json();
-      if (data.email_sent) {
-        setMsg({ type: "success", text: `✅ Email sent to ${email}.` });
-      } else {
-        setMsg({ type: "error", text: `❌ Email still failing — check Gmail SMTP config on VM.` });
-      }
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Retry failed: ${e.message}` });
-    }
-  }
-
-  async function reject(uid, email, name) {
-    if (!confirm(`Reject and delete ${name}? This cannot be undone.`)) return;
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/reject`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ uid, email, name }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Failed");
-      setMsg({ type: "success", text: `${name} rejected.` });
-      await loadPending();
-    } catch (e) {
-      setMsg({ type: "error", text: `Failed: ${e.message}` });
-    }
-  }
+  const { users, loading, msg, setMsg, approve, reject, retryEmail } = usePendingUsers();
 
   if (loading) return <div style={empty}>Loading…</div>;
 
@@ -112,7 +28,7 @@ export default function PendingUsers() {
             <button
               style={{ padding:"4px 12px", background:"#238636", border:"1px solid #2ea043",
                 borderRadius:4, color:"#fff", fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}
-              onClick={() => retryEmail(msg.action.uid, msg.action.email, msg.action.name)}
+              onClick={() => retryEmail(msg.action)}
             >
               {msg.action.label}
             </button>
@@ -157,11 +73,11 @@ export default function PendingUsers() {
                   <div style={{ display:"flex", gap:6 }}>
                     <button
                       style={{ padding:"5px 12px", background:"#238636", border:"1px solid #2ea043", borderRadius:4, color:"#fff", fontSize:12, cursor:"pointer", fontWeight:600 }}
-                      onClick={() => approve(u.id, u.email, u.name)}
+                      onClick={() => approve(u)}
                     >✓ Approve</button>
                     <button
                       style={{ padding:"5px 10px", background:"transparent", border:"1px solid #f8514960", borderRadius:4, color:"#f85149", fontSize:12, cursor:"pointer" }}
-                      onClick={() => reject(u.id, u.email, u.name)}
+                      onClick={() => reject(u)}
                     >✕ Reject</button>
                   </div>
                 </td>

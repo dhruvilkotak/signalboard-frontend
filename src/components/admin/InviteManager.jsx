@@ -1,90 +1,18 @@
 // components/admin/InviteManager.jsx — Invite codes: create, list, revoke.
-// (Moved out of pages/Admin.jsx unchanged; used by desktop and phone Admin.)
-import { useState, useEffect } from "react";
-import { collection, doc, getDocs, deleteDoc, query, orderBy } from "firebase/firestore";
-import { db, auth } from "../../lib/firebase";
-import { useAuthContext } from "../../App";
+// Desktop view; logic in features/admin/useInvites (phones: InvitesPhone).
+import { useState } from "react";
+import { inviteStatus, useInvites } from "../../features/admin/useInvites";
 import { sectionTitle, form, input, btnPrimary, btnDanger, empty, table, th, tr, td, code } from "./adminStyles";
-
-// ── Generate invite code ──────────────────────────────────────────────────────
-function generateCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return "SB-" + Array.from({length: 5}, () =>
-    chars[Math.floor(Math.random() * chars.length)]
-  ).join("");
-}
-
 
 // ── Invite Manager ────────────────────────────────────────────────────────────
 export default function InviteManager() {
-  const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
   const [email,   setEmail]   = useState("");
   const [notes,   setNotes]   = useState("");
-  const [invites, setInvites] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [msg,     setMsg]     = useState(null);
-  const { user } = useAuthContext();
-
-  useEffect(() => { loadInvites(); }, []);
-
-  async function loadInvites() {
-    try {
-      const snap = await getDocs(
-        query(collection(db, "invites"), orderBy("created_at", "desc"))
-      );
-      setInvites(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error("Load invites failed:", e);
-    }
-  }
+  const { invites, sending: loading, msg, setMsg, send, revoke: revokeInvite } = useInvites();
 
   async function sendInvite(e) {
     e.preventDefault();
-    if (!email.trim()) return;
-    setLoading(true);
-    setMsg(null);
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/invite`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ email: email.trim(), notes: notes.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Failed to send invite");
-
-      if (data.email_sent) {
-        setMsg({ type: "success", text: `✅ Invite sent! Code: ${data.code} → ${email}` });
-      } else {
-        setMsg({
-          type: "warning",
-          text: `✅ Invite created (${data.code}) but email failed to send to ${email}.`,
-        });
-      }
-      setEmail("");
-      setNotes("");
-      await loadInvites();
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Failed: ${e.message}` });
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function revokeInvite(code) {
-    if (!confirm(`Revoke invite ${code}?`)) return;
-    try {
-      await deleteDoc(doc(db, "invites", code));
-      await loadInvites();
-    } catch (e) {
-      alert("Failed to revoke: " + e.message);
-    }
-  }
-
-  function getStatus(invite) {
-    if (invite.used) return { label: "Used", color: "#3fb950" };
-    if (new Date(invite.expires_at) < new Date()) return { label: "Expired", color: "#f85149" };
-    return { label: "Pending", color: "#f0a000" };
+    if (await send(email, notes)) { setEmail(""); setNotes(""); }
   }
 
   return (
@@ -142,7 +70,7 @@ export default function InviteManager() {
           </thead>
           <tbody>
             {invites.map(inv => {
-              const status = getStatus(inv);
+              const status = inviteStatus(inv);
               return (
                 <tr key={inv.id} style={tr}>
                   <td style={td}><code style={code}>{inv.id}</code></td>

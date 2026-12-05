@@ -12,19 +12,25 @@ import QuickLinks from "../../components/admin/QuickLinks";
 import RolesPanel from "../../components/admin/RolesPanel";
 import SignalEngineControl from "../../components/admin/SignalEngineControl";
 import TickerManager from "../../components/admin/TickerManager";
+import AutoTraderPhone from "./phone/AutoTraderPhone";
+import EnginePhone from "./phone/EnginePhone";
+import InvitesPhone from "./phone/InvitesPhone";
+import PendingUsersPhone from "./phone/PendingUsersPhone";
+import RolesPhone from "./phone/RolesPhone";
 
 const Engine = () => <SignalEngineControl showRefresh={false} />;
 
 export const ADMIN_GROUPS = ["People", "Signals and trading", "App"];
 
-// tab: the desktop tab label (unchanged); label/hint/Icon: the phone menu row
+// tab: the desktop tab label (unchanged); label/hint/Icon: the phone menu row;
+// PhonePanel: a phone-styled version where there is one (same hooks as Panel)
 export const ADMIN_SECTIONS = [
-  { id: "pending",    tab: "👤 Pending Users",  label: "Pending users",  hint: "Approve sign-ups",          Icon: UserPlus,   group: "People",              Panel: PendingUsers },
-  { id: "invites",    tab: "📨 Invites",        label: "Invites",        hint: "Invite codes by email",     Icon: Mail,       group: "People",              Panel: InviteManager },
-  { id: "roles",      tab: "👑 Roles",          label: "Roles",          hint: "Admins and plans",          Icon: Crown,      group: "People",              Panel: RolesPanel },
-  { id: "engine",     tab: "🔍 Signal Engine",  label: "Signal engine",  hint: "Run the scan, reset cache", Icon: Search,     group: "Signals and trading", Panel: Engine },
+  { id: "pending",    tab: "👤 Pending Users",  label: "Pending users",  hint: "Approve sign-ups",          Icon: UserPlus,   group: "People",              Panel: PendingUsers, PhonePanel: PendingUsersPhone },
+  { id: "invites",    tab: "📨 Invites",        label: "Invites",        hint: "Invite codes by email",     Icon: Mail,       group: "People",              Panel: InviteManager, PhonePanel: InvitesPhone },
+  { id: "roles",      tab: "👑 Roles",          label: "Roles",          hint: "Admins and plans",          Icon: Crown,      group: "People",              Panel: RolesPanel, PhonePanel: RolesPhone },
+  { id: "engine",     tab: "🔍 Signal Engine",  label: "Signal engine",  hint: "Run the scan, reset cache", Icon: Search,     group: "Signals and trading", Panel: Engine, PhonePanel: EnginePhone },
   { id: "tickers",    tab: "📈 Signal Tickers", label: "Signal tickers", hint: "Stocks the scan covers",    Icon: ListChecks, group: "Signals and trading", Panel: TickerManager },
-  { id: "autotrader", tab: "🤖 Auto-Trader",    label: "Auto-trader",    hint: "Global kill switch",        Icon: Bot,        group: "Signals and trading", Panel: AutoTraderAdmin },
+  { id: "autotrader", tab: "🤖 Auto-Trader",    label: "Auto-trader",    hint: "Global kill switch",        Icon: Bot,        group: "Signals and trading", Panel: AutoTraderAdmin, PhonePanel: AutoTraderPhone },
   { id: "flags",      tab: "🚩 Feature Flags",  label: "Feature flags",  hint: "Turn features on and off",  Icon: Flag,       group: "App",                 Panel: FeatureFlagsPanel },
   { id: "coupons",    tab: "🎟 Coupons",        label: "Coupons",        hint: "Create and track codes",    Icon: Ticket,     group: "App",                 Panel: CouponsPanel },
   { id: "announce",   tab: "📣 Announce",       label: "Announce",       hint: "Message all users",         Icon: Megaphone,  group: "App",                 Panel: AnnouncePanel },

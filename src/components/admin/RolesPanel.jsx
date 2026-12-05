@@ -3,67 +3,20 @@
 // Lists users from Firestore like PendingUsers does; saves through the backend,
 // which sets the Firebase custom claim. Styled to match src/pages/Admin.jsx.
 
-import { useEffect, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db, auth } from "../../lib/firebase";
+import { useState } from "react";
+import { matchesUser, useRoles } from "../../features/admin/useRoles";
 import { useFlag } from "../../hooks/useFeatureFlags";
 
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 const ROLE_COLOR = { admin: "#58a6ff", pro: "#d2a8ff", user: "#8b949e" };
 
 export default function RolesPanel() {
-  const [users,   setUsers]   = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [saving,  setSaving]  = useState(null);
+  const { users, loading, saving, msg, setMsg, setRole } = useRoles();
   const [filter,  setFilter]  = useState("");
-  const [msg,     setMsg]     = useState(null);
   const proFlagOn = useFlag("pro_role");
-
-  useEffect(() => { load(); }, []);
-
-  async function load() {
-    try {
-      const snap = await getDocs(query(collection(db, "users"), where("status", "==", "approved")));
-      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      list.sort((a, b) => (a.email || "").localeCompare(b.email || ""));
-      setUsers(list);
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Failed to load users: ${e.message}` });
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function setRole(u, role) {
-    if (!confirm(`Set ${u.name || u.email} to ${role.toUpperCase()}?`)) return;
-    setSaving(u.id);
-    setMsg(null);
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const res = await fetch(`${API}/api/admin/users/${u.id}/role`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ role }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const d = data.detail;
-        throw new Error(typeof d === "string" ? d : d?.message || d?.code || `HTTP ${res.status}`);
-      }
-      setUsers(users.map(x => (x.id === u.id ? { ...x, role } : x)));
-      setMsg({ type: "success", text: `✅ ${u.email} is now ${role}.` });
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Failed: ${e.message}` });
-    } finally {
-      setSaving(null);
-    }
-  }
 
   if (loading) return <div style={empty}>Loading…</div>;
 
-  const shown = users.filter(u =>
-    !filter || (u.email || "").toLowerCase().includes(filter.toLowerCase()) ||
-    (u.name || "").toLowerCase().includes(filter.toLowerCase()));
+  const shown = users.filter(u => matchesUser(u, filter));
 
   return (
     <div>
