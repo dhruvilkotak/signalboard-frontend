@@ -132,9 +132,11 @@ export default function Chat({ watchlist = [], fill = false, initialSymbol = "" 
   const bottomRef = useRef(null);
   const inputRef  = useRef(null);
 
+  // Scroll to the newest message, but not on first load (that scrolled the
+  // whole page down and hid the app header).
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+    if (chat.messages.length) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chat.messages.length]);
 
   const send = (question) => {
     if (chat.send(question || input) && !question) setInput("");
@@ -145,7 +147,7 @@ export default function Chat({ watchlist = [], fill = false, initialSymbol = "" 
     <div style={{
       display: "flex", flexDirection: "column",
       // fill: phone full-screen chat sizes it; desktop keeps the old height
-      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 100px)" }),
+      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 140px)" }),
       maxWidth: 900, margin: "0 auto", width: "100%",
     }}>
       {/* Context selector */}
