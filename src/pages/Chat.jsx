@@ -147,7 +147,7 @@ export default function Chat({ watchlist = [], fill = false, initialSymbol = "" 
     <div style={{
       display: "flex", flexDirection: "column",
       // fill: phone full-screen chat sizes it; desktop keeps the old height
-      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 100px)" }),
+      ...(fill ? { flex: 1, minHeight: 0 } : { height: "calc(100vh - 140px)" }),
       maxWidth: 900, margin: "0 auto", width: "100%",
     }}>
       {/* Context selector */}
