@@ -73,7 +73,7 @@ function TickerRow({ symbol, price, selected, onClick, onRemove }) {
 export default function LiveDashboard({ watchlist, onAdd, onRemove, onNavigate, tabs, activeTab }) {
   const { prices, status, lastUpdate, refresh } = usePrices(watchlist);
   const { isAdmin } = useAuthContext();
-  const [selected,   setSelected]   = useState(watchlist[6] || watchlist[0] || "MSFT");
+  const [selected,   setSelected]   = useState(watchlist[0] || "SPY");
   const [filter,     setFilter]     = useState("ALL");
 
   useEffect(() => {
@@ -110,9 +110,6 @@ export default function LiveDashboard({ watchlist, onAdd, onRemove, onNavigate, 
         background: "#010409", borderBottom: "1px solid #21262d", gap: 8,
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, fontWeight: 700, color: "#e6edf3" }}>
-            SIGNAL BOARD
-          </span>
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <div style={{
               width: 6, height: 6, borderRadius: "50%",
