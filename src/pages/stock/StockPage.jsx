@@ -3,7 +3,8 @@
 // financials, with a Trade button pinned at the bottom. Rows open the full
 // panels (StockSubScreen). Nothing here runs an AI analysis by itself.
 import { useState } from "react";
-import { BarChart3, Gauge, Newspaper, Sparkles } from "lucide-react";
+import { BarChart3, Gauge, MessageCircle, Newspaper, Sparkles } from "lucide-react";
+import { askAi } from "../../features/chat/askAi";
 import { useNews } from "../../features/news/useNews";
 import { usePosition } from "../../features/portfolio/usePosition";
 import { Button, RowButton } from "../../ui";
@@ -38,6 +39,8 @@ export default function StockPage({ symbol, quote, isAdmin }) {
         <div className="sb-sp__card">
           <RowButton icon={Sparkles} tone="ai" label="AI Signal"
                      hint="Buy / sell view, targets and risk" onClick={() => setSub("signal")} />
+          <RowButton icon={MessageCircle} tone="ai" label={`Ask AI about ${symbol}`}
+                     hint="Opens Chat with this stock picked" onClick={() => askAi(symbol)} />
           <PositionRow symbol={symbol} holding={holding} livePrice={quote?.price} onOpen={() => setSub("position")} />
         </div>
 

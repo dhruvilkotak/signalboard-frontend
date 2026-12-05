@@ -1,17 +1,6 @@
 // src/pages/Chat.jsx
 import { useState, useRef, useEffect } from "react";
-import { getToken } from "../lib/api";
-
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
-
-const EXAMPLES = [
-  "What is NVDA's current growth outlook?",
-  "Compare MSFT vs GOOGL for next 6 months",
-  "Is JEPI a good income ETF right now?",
-  "Should I hold SPY during a market downturn?",
-  "What does a BUY signal with HIGH confidence mean?",
-  "Which of my stocks has the most upside potential?",
-];
+import { EXAMPLES, WELCOME, useChat } from "../features/chat/useChat";
 
 // Simple markdown renderer — handles bold, italic, headers, bullets, code
 function Markdown({ text }) {
@@ -134,53 +123,21 @@ function inlineFormat(text) {
   return parts.length > 0 ? parts : text;
 }
 
-export default function Chat({ watchlist = [], fill = false }) {
-  const [messages, setMessages] = useState([{
-    role: "assistant",
-    content: "Ask me anything about your stocks, ETFs, or trading signals. I'll give you a concise, data-backed answer.",
-  }]);
+export default function Chat({ watchlist = [], fill = false, initialSymbol = "" }) {
+  const chat = useChat(initialSymbol);
+  const { symbol, setSymbol, loading } = chat;
+  const messages = [{ role: "assistant", content: WELCOME },
+    ...chat.messages.map((m) => (m.error ? { ...m, content: `**Error:** ${m.content}` } : m))];
   const [input, setInput]   = useState("");
-  const [symbol, setSymbol] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError]   = useState(null);
   const bottomRef = useRef(null);
   const inputRef  = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages.length]);
 
-  const send = async (question) => {
-    const q = (question || input).trim();
-    if (!q || loading) return;
-
-    setMessages(prev => [...prev, { role: "user", content: q }]);
-    setInput("");
-    setLoading(true);
-    setError(null);
-
-    try {
-      const token = await getToken();
-      const res = await fetch(`${API}/api/chat/`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ question: q, symbol: symbol || null }),
-      });
-
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
-      const data = await res.json();
-      setMessages(prev => [...prev, { role: "assistant", content: data.answer }]);
-    } catch (e) {
-      setError(e.message);
-      setMessages(prev => [...prev, {
-        role: "assistant",
-        content: `**Error:** ${e.message}\n\nMake sure the backend is running at ${API}`,
-      }]);
-    }
-    setLoading(false);
+  const send = (question) => {
+    if (chat.send(question || input) && !question) setInput("");
     inputRef.current?.focus();
   };
 

@@ -39,6 +39,14 @@ describe("StockPage (phone)", () => {
     expect(screen.getAllByText("After hours").length).toBeGreaterThan(0);
   });
 
+  it("Ask AI opens Chat for this stock (event, no AI call)", () => {
+    const got = vi.fn();
+    window.addEventListener("sb:ask-ai", (e) => got(e.detail.symbol), { once: true });
+    render(<StockPage symbol="ORCL" quote={quote} isAdmin={false} />);
+    fireEvent.click(screen.getByRole("button", { name: /Ask AI about ORCL/ }));
+    expect(got).toHaveBeenCalledWith("ORCL");
+  });
+
   it("chart uses the right exchange", () => {
     render(<StockPage symbol="ORCL" quote={quote} isAdmin={false} />);
     expect(screen.getByTitle("ORCL chart").getAttribute("src")).toContain("NYSE%3AORCL");
