@@ -121,9 +121,11 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-/* Dark theme only: SignalBoard has no light theme (cards stayed white on
-   computers set to light mode). */
-:root { color-scheme: dark; }
+/* Dark theme only: SignalBoard has no light theme (the light-mode override
+   that turned cards white was removed). Don't set color-scheme: dark on the
+   page: a transparent TradingView iframe whose own page uses the normal
+   scheme then gets an opaque WHITE background (browser rule for iframes
+   with a different color-scheme). */
 
 /* ── Auto-Trader page ────────────────────────────────────────────────────── */
 
