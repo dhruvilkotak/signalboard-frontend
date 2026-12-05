@@ -28,6 +28,8 @@ import PhoneHome     from "./pages/home/PhoneHome";
 import TradesPage    from "./pages/portfolio/TradesPage";
 import PhoneSignals from "./pages/signals/PhoneSignals";
 import PhoneAutoTrade from "./pages/autotrade/PhoneAutoTrade";
+import PhoneChat from "./pages/chat/PhoneChat";
+import { useAskAi } from "./features/chat/askAi";
 import { DESKTOP_PAGE_FOR, PHONE_PAGE_FOR, TAB_FEATURE, desktopTabs } from "./shell/nav";
 import { feedStatus } from "./shell/feedStatus";
 
@@ -108,6 +110,8 @@ export default function App() {
     return () => clearInterval(iv);
   }, [auth.token, auth.isPending, fetchPortfolioSummary]);
 
+  // "Ask AI about NVDA" (stock page) -> Chat tab with that stock picked
+  const [chatAsk, setChatAsk] = useState({ id: 0, symbol: "" });
   const handleTabChange = async (newTab) => {
     const feature = TAB_FEATURE[newTab];
     if (feature) {
@@ -125,6 +129,11 @@ export default function App() {
     setTab(newTab);
     if (newTab === "trader" || newTab === "manual") fetchPortfolioSummary(); // instant header refresh
   };
+  useAskAi((symbol) => {
+    setChatAsk((a) => ({ id: a.id + 1, symbol }));
+    handleTabChange("chat");
+  });
+
 
   // Access can change while the app is open (trial ends, coupon expires, etc.):
   // if the open tab is no longer allowed, go back to Live Prices and show why.
@@ -196,7 +205,9 @@ export default function App() {
       {tab === "trader"  && (isPhone
         ? <PhoneAutoTrade watchlist={watchlist} onAdd={handleAdd} onPortfolioUpdate={setPortfolioValue} />
         : <Trader view="strategies" onPortfolioUpdate={setPortfolioValue} tokenReady={tokenReady} prices={prices} />)}
-      {tab === "chat"    && <Chat watchlist={watchlist} fill={isPhone} />}
+      {tab === "chat"    && (isPhone
+        ? <PhoneChat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />
+        : <Chat key={chatAsk.id} watchlist={watchlist} initialSymbol={chatAsk.symbol} />)}
       {tab === "guide"   && <UserGuide />}
       {tab === "more"    && <MorePage auth={auth} onOpen={handleTabChange} />}
       {tab === "admin"   && auth.isAdmin && AdminPage && <AdminPage />}
