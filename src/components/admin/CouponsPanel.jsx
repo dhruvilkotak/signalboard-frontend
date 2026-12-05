@@ -2,68 +2,22 @@
 // Admin tab: create coupon codes (no card needed), see usage, deactivate.
 // Styled to match src/pages/Admin.jsx.
 
-import { useEffect, useState } from "react";
-import { getCoupons, createCoupon, deactivateCoupon } from "../../lib/api";
+import { useState } from "react";
+import { EMPTY_COUPON, useCoupons } from "../../features/admin/useCoupons";
 import { useFlag } from "../../hooks/useFeatureFlags";
 
 const STATUS_COLOR = { active: "#3fb950", used_up: "#f0a000", expired: "#8b949e", inactive: "#f85149" };
-const EMPTY_FORM = { duration_days: 30, max_redemptions: 1, expires_in_days: 30, note: "", code: "" };
+const EMPTY_FORM = EMPTY_COUPON;
 
 export default function CouponsPanel() {
   const couponsOn = useFlag("coupons");
-  const [coupons, setCoupons] = useState(null);
-  const [form,    setForm]    = useState(EMPTY_FORM);
-  const [saving,  setSaving]  = useState(false);
-  const [msg,     setMsg]     = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const { coupons, saving, msg, setMsg, create: createIt, deactivate, copy } = useCoupons();
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-
-  useEffect(() => { load(); }, []);
-
-  async function load() {
-    try {
-      setCoupons((await getCoupons()).coupons);
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ Failed to load: ${e.detail?.message || e.message}` });
-    }
-  }
 
   async function create(e) {
     e.preventDefault();
-    setSaving(true);
-    setMsg(null);
-    const num = v => (v === "" || v === null ? null : Number(v));
-    try {
-      const c = await createCoupon({
-        duration_days:   Number(form.duration_days),
-        max_redemptions: num(form.max_redemptions),
-        expires_in_days: num(form.expires_in_days),
-        note:            form.note,
-        ...(form.code.trim() ? { code: form.code.trim() } : {}),
-      });
-      setForm(EMPTY_FORM);
-      await load();
-      copy(c.code, `✅ Created ${c.code} (copied to clipboard).`);
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ ${e.detail?.message || e.message}` });
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function deactivate(code) {
-    if (!confirm(`Deactivate ${code}? People who already redeemed it keep their access.`)) return;
-    try {
-      await deactivateCoupon(code);
-      await load();
-      setMsg({ type: "success", text: `${code} deactivated.` });
-    } catch (e) {
-      setMsg({ type: "error", text: `❌ ${e.detail?.message || e.message}` });
-    }
-  }
-
-  function copy(code, text = `📋 Copied ${code}`) {
-    navigator.clipboard?.writeText(code).catch(() => {});
-    setMsg({ type: "success", text });
+    if (await createIt(form)) setForm(EMPTY_FORM);
   }
 
   return (

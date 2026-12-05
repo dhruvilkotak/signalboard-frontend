@@ -2,92 +2,14 @@
 // Admin tab: set each feature flag's mode (off / allowlist / on) and allowlist UIDs.
 // Styled to match src/pages/Admin.jsx; calls the backend like InviteManager does.
 
-import { useEffect, useState } from "react";
-import { auth } from "../../lib/firebase";
-import { useFeatureFlagStore } from "../../hooks/useFeatureFlags";
+import { FLAG_DESCRIPTIONS, useFeatureFlagsAdmin } from "../../features/admin/useFeatureFlagsAdmin";
 
-const API = import.meta.env.VITE_API_URL || "https://signalboard.duckdns.org";
 
-const DESCRIPTIONS = {
-pro_role:               "Pro role: all features, no admin powers",
-terms_gate:             "Users must accept the latest Terms version",
-paywall:                "On-demand: free/trial 5 total, paid/Pro/coupon 5 per week",
-trial:                  "7-day trial of AI Signals, AI chat, Auto-Trader",
-billing:                "Pricing page, Stripe checkout and portal",
-coupons:                "Coupon code redemption",
-autotrader_liquidation: "Convert Auto-Trader holdings to cash when access ends",
-};
-
+const DESCRIPTIONS = FLAG_DESCRIPTIONS;
 const MODE_COLOR = { off: "#8b949e", allowlist: "#f0a000", on: "#3fb950" };
 
-const parseUids = (text) =>
-[...new Set(text.split(/[\s,]+/).map(s => s.trim()).filter(Boolean))];
-
-async function authedFetch(path, options = {}) {
-const token = await auth.currentUser.getIdToken();
-const res = await fetch(`${API}${path}`, {
-...options,
-headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, ...(options.headers || {}) },
-});
-const data = await res.json().catch(() => ({}));
-if (!res.ok) {
-const d = data.detail;
-throw new Error(typeof d === "string" ? d : d?.code || `HTTP ${res.status}`);
-}
-return data;
-}
-
 export default function FeatureFlagsPanel() {
-const [flags,   setFlags]   = useState(null);
-const [modes,   setModes]   = useState(["off", "allowlist", "on"]);
-const [drafts,  setDrafts]  = useState({});
-const [saving,  setSaving]  = useState(null);
-const [msg,     setMsg]     = useState(null);
-const refreshMine = useFeatureFlagStore(s => s.fetchFlags);
-
-useEffect(() => { load(); }, []);
-
-async function load() {
-try {
-const data = await authedFetch("/api/admin/feature-flags");
-setFlags(data.flags);
-if (data.modes) setModes(data.modes);
-setDrafts(Object.fromEntries(
-Object.entries(data.flags).map(([k, v]) => [k, { mode: v.mode, uidsText: (v.uids || []).join("\n") }])
-));
-} catch (e) {
-setMsg({ type: "error", text: `❌ Failed to load flags: ${e.message}` });
-}
-}
-
-async function save(name) {
-const d = drafts[name];
-if (d.mode === "on" && !confirm(`Turn "${name}" ON for every user?`)) return;
-setSaving(name);
-setMsg(null);
-try {
-await authedFetch(`/api/admin/feature-flags/${name}`, {
-method: "PUT",
-body: JSON.stringify({ mode: d.mode, uids: parseUids(d.uidsText) }),
-});
-await load();
-refreshMine();
-setMsg({ type: "success", text: `✅ ${name} → ${d.mode}. Applies within 60s.` });
-} catch (e) {
-setMsg({ type: "error", text: `❌ Failed to save ${name}: ${e.message}` });
-} finally {
-setSaving(null);
-}
-}
-
-function addMe(name) {
-const me = auth.currentUser?.uid;
-if (!me) return;
-const d = drafts[name];
-const uids = parseUids(d.uidsText);
-if (!uids.includes(me)) uids.push(me);
-setDrafts({ ...drafts, [name]: { ...d, uidsText: uids.join("\n") } });
-}
+const { flags, modes, draft, setDraft, isDirty, saving, msg, setMsg, save, addMe } = useFeatureFlagsAdmin();
 
 if (!flags) return <div style={empty}>{msg?.text || "Loading…"}</div>;
 
@@ -123,8 +45,8 @@ Stored in <code style={code}>config/feature_flags</code>. Changes apply within 6
 <tbody>
   {Object.keys(flags).map(name => {
     const saved = flags[name];
-    const d = drafts[name] || { mode: "off", uidsText: "" };
-    const dirty = d.mode !== saved.mode || parseUids(d.uidsText).join() !== (saved.uids || []).join();
+    const d = draft(name);
+    const dirty = isDirty(name);
     return (
       <tr key={name} style={tr}>
         <td style={{ ...td, verticalAlign: "top", width: "34%" }}>
@@ -138,7 +60,7 @@ Stored in <code style={code}>config/feature_flags</code>. Changes apply within 6
           <select
             style={{ ...input, padding: "7px 10px", color: MODE_COLOR[d.mode] }}
             value={d.mode}
-            onChange={e => setDrafts({ ...drafts, [name]: { ...d, mode: e.target.value } })}
+            onChange={e => setDraft(name, { mode: e.target.value })}
           >
             {modes.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
@@ -151,7 +73,7 @@ Stored in <code style={code}>config/feature_flags</code>. Changes apply within 6
             placeholder="one UID per line"
             disabled={d.mode !== "allowlist"}
             value={d.uidsText}
-            onChange={e => setDrafts({ ...drafts, [name]: { ...d, uidsText: e.target.value } })}
+            onChange={e => setDraft(name, { uidsText: e.target.value })}
           />
           {d.mode === "allowlist" && (
             <button style={{ ...btnGhost, marginTop: 6 }} onClick={() => addMe(name)}>+ Add me</button>
