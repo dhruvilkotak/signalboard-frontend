@@ -8,6 +8,7 @@ import FullScreen from "../../shell/FullScreen";
 import { Pill, RowButton } from "../../ui";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, sectionById } from "./sections";
 import "../../shell/MorePage.css";
+import "../stock/trade/trade.css";
 import "./admin.css";
 
 export default function PhoneAdmin() {

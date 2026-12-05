@@ -2,20 +2,21 @@
 // (Moved out of pages/Admin.jsx unchanged; used by desktop and phone Admin.)
 import { helpText, linksGrid, linkCard } from "./adminStyles";
 
-// ── Quick Links ───────────────────────────────────────────────────────────────
+export const ADMIN_LINKS = [
+  { label: "Firebase Console",   url: "https://console.firebase.google.com/project/signalboard-bc35e", icon: "🔥" },
+  { label: "Firestore Database",  url: "https://console.firebase.google.com/project/signalboard-bc35e/firestore", icon: "🗄" },
+  { label: "Firebase Auth Users", url: "https://console.firebase.google.com/project/signalboard-bc35e/authentication/users", icon: "👥" },
+  { label: "GCP Console",         url: "https://console.cloud.google.com/compute/instances?project=signalboard", icon: "☁️" },
+  { label: "Anthropic Usage",     url: "https://platform.anthropic.com/settings/usage", icon: "🤖" },
+  { label: "Vercel Dashboard",    url: "https://vercel.com/dhruvil-kotak-s-projects/signalboard-frontend", icon: "▲" },
+  { label: "GitHub Backend",      url: "https://github.com/dhruvilkotak/signalboard-backend/issues", icon: "⚙️" },
+  { label: "GitHub Frontend",     url: "https://github.com/dhruvilkotak/signalboard-frontend/issues", icon: "🖥" },
+  { label: "UptimeRobot",         url: "https://uptimerobot.com", icon: "📡" },
+  { label: "DuckDNS",             url: "https://duckdns.org", icon: "🌐" },
+];
+
 export default function QuickLinks() {
-  const links = [
-    { label: "Firebase Console",   url: "https://console.firebase.google.com/project/signalboard-bc35e", icon: "🔥" },
-    { label: "Firestore Database",  url: "https://console.firebase.google.com/project/signalboard-bc35e/firestore", icon: "🗄" },
-    { label: "Firebase Auth Users", url: "https://console.firebase.google.com/project/signalboard-bc35e/authentication/users", icon: "👥" },
-    { label: "GCP Console",         url: "https://console.cloud.google.com/compute/instances?project=signalboard", icon: "☁️" },
-    { label: "Anthropic Usage",     url: "https://platform.anthropic.com/settings/usage", icon: "🤖" },
-    { label: "Vercel Dashboard",    url: "https://vercel.com/dhruvil-kotak-s-projects/signalboard-frontend", icon: "▲" },
-    { label: "GitHub Backend",      url: "https://github.com/dhruvilkotak/signalboard-backend/issues", icon: "⚙️" },
-    { label: "GitHub Frontend",     url: "https://github.com/dhruvilkotak/signalboard-frontend/issues", icon: "🖥" },
-    { label: "UptimeRobot",         url: "https://uptimerobot.com", icon: "📡" },
-    { label: "DuckDNS",             url: "https://duckdns.org", icon: "🌐" },
-  ];
+  const links = ADMIN_LINKS;
 
   return (
     <div>

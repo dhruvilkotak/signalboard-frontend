@@ -5,89 +5,14 @@
 // starts with "Hi <first name>," automatically.
 // Flow: Preview → Send test to me → Send to selected (click twice to confirm).
 
-import { useEffect, useState } from "react";
-import { getAnnounceRecipients, previewAnnouncement, sendAnnouncement } from "../../lib/api";
+import { DEFAULT_BODY, DEFAULT_SUBJECT, useAnnounce } from "../../features/admin/useAnnounce";
 
-const DEFAULT_SUBJECT = "SignalBoard update: your free 7-day trial has started";
-const DEFAULT_BODY = `I've rolled out a few updates to SignalBoard. Here's what's new:
 
-🎁 Free 7-day trial — started today
-You have full access to AI Signals, AI Chat and the Auto-Trader until Monday, Nov 23 (around 12:20 PM PT). You'll see a "Trial: X days left" badge at the top of the app.
-
-⚡ On-demand AI signals
-In Live Prices → AI Signal tab, each new signal now asks you to confirm before it uses one of your signals. You get 5 in total. Opening the same stock again on the same day is free, and all signals refresh at 11:59 PM ET.
-
-💼 Manual Trades is always free
-Manual Trades now has its own tab next to Live Prices. Your manual positions are never affected by the trial.
-
-🤖 Auto-Trader — please read
-When Auto-Trader access ends, any Auto-Trader strategies are paused and converted to (paper) cash at the next trading session. This is simulated money only, and your Manual Trades positions are not touched.
-
-🎟 Want to keep full access after the trial?
-Just reply to this email and I'll send you a coupon code. Redeem it with the "🎟 Redeem code" button at the top of the app.
-
-Paid plans will come later; for now everything above is free. If anything looks wrong or confusing, just reply and let me know.
-
-Thanks,
-Dhruvil`;
 
 export default function AnnouncePanel() {
-  const [subject, setSubject]     = useState(DEFAULT_SUBJECT);
-  const [body, setBody]           = useState(DEFAULT_BODY);
-  const [people, setPeople]       = useState(null);     // [{uid,name,email}]
-  const [emailOk, setEmailOk]     = useState(true);
-  const [selected, setSelected]   = useState(new Set());
-  const [preview, setPreview]     = useState(null);     // html
-  const [busy, setBusy]           = useState(null);     // "preview" | "test" | "send"
-  const [armed, setArmed]         = useState(false);    // second click confirms the real send
-  const [msg, setMsg]             = useState(null);
-  const [result, setResult]       = useState(null);
-
-  useEffect(() => {
-    getAnnounceRecipients()
-      .then(r => {
-        setPeople(r.recipients);
-        setEmailOk(r.email_configured);
-        setSelected(new Set(r.recipients.map(u => u.uid)));
-      })
-      .catch(e => setMsg({ type: "error", text: `❌ Couldn't load users: ${e.detail?.message || e.message}` }));
-  }, []);
-
-  useEffect(() => { setArmed(false); }, [subject, body, selected]);
-
-  const err = (e) => setMsg({ type: "error", text: `❌ ${e.detail?.message || e.message}` });
-  const toggle = (uid) => setSelected(s => { const n = new Set(s); n.has(uid) ? n.delete(uid) : n.add(uid); return n; });
-  const all = people && selected.size === people.length;
-
-  async function doPreview() {
-    setBusy("preview"); setMsg(null);
-    try { setPreview((await previewAnnouncement({ subject, body })).html); } catch (e) { err(e); }
-    setBusy(null);
-  }
-
-  async function doTest() {
-    setBusy("test"); setMsg(null);
-    try {
-      const r = await sendAnnouncement({ subject, body, test: true });
-      setMsg(r.sent.length
-        ? { type: "ok", text: `✅ Test sent to ${r.sent[0]} (subject starts with [TEST]). Check your inbox and spam folder.` }
-        : { type: "error", text: "❌ Test email failed. Check the server logs (Gmail SMTP)." });
-    } catch (e) { err(e); }
-    setBusy(null);
-  }
-
-  async function doSend() {
-    if (!armed) { setArmed(true); return; }
-    setBusy("send"); setMsg(null); setArmed(false);
-    try {
-      const r = await sendAnnouncement({ subject, body, uids: [...selected], test: false });
-      setResult(r);
-      setMsg(r.failed.length
-        ? { type: "error", text: `⚠️ Sent to ${r.sent.length}, failed for ${r.failed.length}.` }
-        : { type: "ok", text: `✅ Sent to ${r.sent.length} user${r.sent.length === 1 ? "" : "s"}.` });
-    } catch (e) { err(e); }
-    setBusy(null);
-  }
+  const a = useAnnounce({ subject: DEFAULT_SUBJECT, body: DEFAULT_BODY });
+  const { subject, setSubject, body, setBody, people, emailOk, selected, toggle, all, toggleAll,
+          preview, busy, armed, setArmed, msg, setMsg, result, doPreview, doTest, doSend } = a;
 
   return (
     <div>
@@ -104,9 +29,9 @@ export default function AnnouncePanel() {
       )}
       {msg && (
         <div style={{ ...banner,
-          background: msg.type === "ok" ? "#0d2a1a" : "#2a0808",
-          border: `1px solid ${msg.type === "ok" ? "#2ea043" : "#f85149"}`,
-          color: msg.type === "ok" ? "#3fb950" : "#f85149" }}>
+          background: msg.type === "success" ? "#0d2a1a" : "#2a0808",
+          border: `1px solid ${msg.type === "success" ? "#2ea043" : "#f85149"}`,
+          color: msg.type === "success" ? "#3fb950" : "#f85149" }}>
           <span style={{ flex: 1 }}>{msg.text}</span>
           <button style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 16 }}
             onClick={() => setMsg(null)}>✕</button>
@@ -127,7 +52,7 @@ export default function AnnouncePanel() {
         <div style={recipBox}>
           <label style={recipRow}>
             <input type="checkbox" checked={all}
-              onChange={() => setSelected(all ? new Set() : new Set(people.map(u => u.uid)))} />
+              onChange={toggleAll} />
             <span style={{ color: "#e6edf3", fontWeight: 600 }}>All approved users</span>
           </label>
           {people.map(u => (
