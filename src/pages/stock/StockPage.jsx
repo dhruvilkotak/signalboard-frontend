@@ -33,7 +33,7 @@ export default function StockPage({ symbol, quote, isAdmin }) {
     <>
       <div className="sb-sp">
         <PriceHeader symbol={symbol} quote={quote} />
-        <ChartSection symbol={symbol} ex={quote?.tv_exchange} chart={chart} onExpand={() => setSub("chart")} />
+        <ChartSection symbol={symbol} ex={quote?.tv_exchange} up={(quote?.change ?? 0) >= 0} onExpand={() => setSub("chart")} />
         <StatsGrid quote={quote} />
 
         <div className="sb-sp__card">

@@ -13,7 +13,7 @@ import PositionScreen from "./trade/PositionScreen";
 
 const TITLES = {
   signal: "AI Signal", position: "Your position", news: "News",
-  technical: "Technical analysis", financials: "Financials", chart: "Chart",
+  technical: "Technical analysis", financials: "Financials", chart: "Advanced chart",
 };
 
 export default function StockSubScreen({ kind, symbol, quote, isAdmin, news, chart, onClose }) {

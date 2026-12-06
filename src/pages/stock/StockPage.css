@@ -14,6 +14,15 @@
 
 /* chart */
 .sb-sp__chart { margin: 0 calc(-1 * var(--sb-4)) var(--sb-4); }
+.sb-sp__simple { height: 260px; }
+.sb-sp__advanced {
+  display: flex; align-items: center; justify-content: center; gap: var(--sb-2);
+  width: calc(100% - 2 * var(--sb-4)); min-height: 40px; margin: var(--sb-2) var(--sb-4) 0;
+  border: 1px solid var(--sb-line); border-radius: var(--sb-radius-pill); background: none;
+  color: var(--sb-text); font: 600 var(--sb-fs-sm)/1 var(--sb-font); cursor: pointer;
+}
+.sb-sp__advanced:active { background: var(--sb-surface); }
+.sb-sp__advanced:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: 2px; }
 .sb-chartframe { display: block; border: 0; background: var(--sb-bg); }
 .sb-chartctl { display: flex; align-items: center; gap: var(--sb-2); padding: var(--sb-2) var(--sb-4) 0; }
 .sb-chartctl__scroll { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
