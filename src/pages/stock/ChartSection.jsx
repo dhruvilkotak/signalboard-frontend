@@ -6,7 +6,7 @@ import { useState } from "react";
 import { CandlestickChart, Maximize2 } from "lucide-react";
 import TradingViewWidget from "../../components/TradingViewWidget";
 import { CHART_STYLES, INTERVALS } from "../../features/quotes/chartOptions";
-import { simpleChartConfig, tvChart } from "../../features/quotes/tradingview";
+import { SIMPLE_RANGES, simpleChartConfig, tvChart } from "../../features/quotes/tradingview";
 import { cx } from "../../ui";
 
 export function ChartControls({ interval, setInterval, chartStyle, setChartStyle, onExpand }) {
@@ -54,11 +54,18 @@ export function useChartState() {
 }
 
 export default function ChartSection({ symbol, ex, up = true, onExpand }) {
+  const [range, setRange] = useState("1D");
   return (
     <section className="sb-sp__chart" aria-label="Chart">
       <div className="sb-sp__simple">
-        <TradingViewWidget key={`${symbol}-${ex}-${up}`} name="symbol-overview" config={simpleChartConfig(symbol, ex, up)}
-                           label={`${symbol} price chart`} />
+        <TradingViewWidget key={`${symbol}-${ex}-${up}-${range}`} name="symbol-overview"
+                           config={simpleChartConfig(symbol, ex, up, range)} label={`${symbol} price chart`} />
+      </div>
+      <div className="sb-sp__ranges" role="group" aria-label="Chart range">
+        {SIMPLE_RANGES.map(([val, label]) => (
+          <button key={val} type="button" aria-pressed={range === val}
+                  className={cx("sb-seg", range === val && "is-on")} onClick={() => setRange(val)}>{label}</button>
+        ))}
       </div>
       <button type="button" className="sb-sp__advanced" onClick={onExpand}>
         <CandlestickChart size={16} aria-hidden /> Advanced chart
