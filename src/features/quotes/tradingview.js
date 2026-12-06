@@ -30,13 +30,16 @@ export const tvFinancials = (sym, ex) => `https://www.tradingview.com/embed-widg
 // Simple line chart (TradingView "Symbol Overview"): one line, range buttons,
 // no indicators. Mint when the stock is up today, red when down.
 // TradingView draws its own range buttons ABOVE the chart, so we hide them and
-// show ours below; the chosen range goes in the symbol ("NASDAQ:NVDA|1M").
+// show ours below. The widget only honours a range listed in dateRanges, so
+// we give it exactly one: the chosen range with a bar size that suits it
+// ("1w|15" = one week of 15-minute bars).
 const UP = "#0fffa3", DOWN = "#f85149";
 export const SIMPLE_RANGES = [["1D", "1D"], ["1W", "1W"], ["1M", "1M"], ["3M", "3M"], ["12M", "1Y"], ["60M", "5Y"], ["ALL", "All"]];
+const RANGE_BARS = { "1D": "1d|1", "1W": "1w|15", "1M": "1m|60", "3M": "3m|1D", "12M": "12m|1D", "60M": "60m|1W", ALL: "all|1M" };
 export const simpleChartConfig = (sym, ex, up = true, range = "1D") => {
   const c = up ? UP : DOWN;
   return {
-    symbols: [[sym, `${getTVSymbol(sym, ex)}|${range}`]],
+    symbols: [[sym, `${getTVSymbol(sym, ex)}|1D`]],   // "|1D" as in TradingView's own examples; the range comes from dateRanges
     chartOnly: true, width: "100%", height: "100%", autosize: true, locale: "en",
     colorTheme: "dark", isTransparent: true, backgroundColor: "rgba(0,0,0,0)",
     chartType: "area", lineWidth: 2, lineType: 0, lineColor: c,
@@ -44,6 +47,6 @@ export const simpleChartConfig = (sym, ex, up = true, range = "1D") => {
     showVolume: false, showMA: false, hideDateRanges: true, hideMarketStatus: true, hideSymbolLogo: true,
     scalePosition: "no", scaleMode: "Normal", noTimeScale: false, valuesTracking: "1",
     changeMode: "price-and-percent", fontSize: "10", gridLineColor: "rgba(0,0,0,0)",
-    dateRanges: ["1d|1", "1w|15", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"],
+    dateRanges: [RANGE_BARS[range] ?? RANGE_BARS["1D"]],
   };
 };

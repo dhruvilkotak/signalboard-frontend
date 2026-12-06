@@ -52,11 +52,12 @@ describe("StockPage (phone)", () => {
     const script = container.querySelector('script[src*="embed-widget-symbol-overview.js"]');
     const cfg = JSON.parse(script.innerHTML);
     expect(cfg.symbols[0][1]).toBe("NYSE:ORCL|1D");
+    expect(cfg.dateRanges).toEqual(["1d|1"]);
     expect(cfg).toMatchObject({ chartOnly: true, colorTheme: "dark", isTransparent: true, chartType: "area", hideDateRanges: true });
     // our range buttons sit below the chart and set the range
     fireEvent.click(within(screen.getByRole("group", { name: "Chart range" })).getByRole("button", { name: "1M" }));
     const cfg2 = JSON.parse(container.querySelector('script[src*="embed-widget-symbol-overview.js"]').innerHTML);
-    expect(cfg2.symbols[0][1]).toBe("NYSE:ORCL|1M");
+    expect(cfg2.dateRanges).toEqual(["1m|60"]);
     expect(screen.queryByTitle("ORCL chart")).toBeNull();                 // full chart not loaded up front
     fireEvent.click(screen.getByRole("button", { name: /Advanced chart/ }));
     expect(screen.getByRole("dialog", { name: "Advanced chart · ORCL" })).toBeInTheDocument();
