@@ -26,3 +26,21 @@ export const tvChart = (sym, ex, iv="D", st="1") => `https://www.tradingview.com
 export const tvTechnical = (sym, ex) => `https://www.tradingview.com/embed-widget/technical-analysis/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&interval=1D&colorTheme=dark&isTransparent=true&locale=en&showIntervalTabs=true`;
 export const tvSymInfo = (sym, ex) => `https://www.tradingview.com/embed-widget/symbol-info/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&colorTheme=dark&isTransparent=true&locale=en`;
 export const tvFinancials = (sym, ex) => `https://www.tradingview.com/embed-widget/financials/?symbol=${encodeURIComponent(getTVSymbol(sym, ex))}&colorTheme=dark&isTransparent=true&displayMode=regular&locale=en`;
+
+// Simple line chart (TradingView "Symbol Overview"): one line, range buttons,
+// no indicators. Mint when the stock is up today, red when down.
+const UP = "#0fffa3", DOWN = "#f85149";
+export const simpleChartConfig = (sym, ex, up = true) => {
+  const c = up ? UP : DOWN;
+  return {
+    symbols: [[sym, `${getTVSymbol(sym, ex)}|1D`]],
+    chartOnly: true, width: "100%", height: "100%", autosize: true, locale: "en",
+    colorTheme: "dark", isTransparent: true, backgroundColor: "rgba(0,0,0,0)",
+    chartType: "area", lineWidth: 2, lineType: 0, lineColor: c,
+    topColor: up ? "rgba(15,255,163,0.18)" : "rgba(248,81,73,0.18)", bottomColor: "rgba(0,0,0,0)",
+    showVolume: false, showMA: false, hideDateRanges: false, hideMarketStatus: true, hideSymbolLogo: true,
+    scalePosition: "no", scaleMode: "Normal", noTimeScale: false, valuesTracking: "1",
+    changeMode: "price-and-percent", fontSize: "10", gridLineColor: "rgba(0,0,0,0)",
+    dateRanges: ["1d|1", "1w|15", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"],
+  };
+};

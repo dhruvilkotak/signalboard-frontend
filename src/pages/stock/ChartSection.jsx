@@ -1,9 +1,12 @@
-// pages/stock/ChartSection.jsx — the TradingView chart sized for phones,
-// with interval and style chips. "Full screen" gives it the whole screen.
+// pages/stock/ChartSection.jsx — on the stock page: a simple line chart
+// (TradingView Symbol Overview) with range buttons, and "Advanced chart",
+// which opens the full TradingView chart (candles, indicators, intervals).
+// ChartFrame/ChartControls are that advanced chart.
 import { useState } from "react";
-import { Maximize2 } from "lucide-react";
+import { CandlestickChart, Maximize2 } from "lucide-react";
+import TradingViewWidget from "../../components/TradingViewWidget";
 import { CHART_STYLES, INTERVALS } from "../../features/quotes/chartOptions";
-import { tvChart } from "../../features/quotes/tradingview";
+import { simpleChartConfig, tvChart } from "../../features/quotes/tradingview";
 import { cx } from "../../ui";
 
 export function ChartControls({ interval, setInterval, chartStyle, setChartStyle, onExpand }) {
@@ -50,11 +53,16 @@ export function useChartState() {
   return { interval, setInterval, chartStyle, setChartStyle };
 }
 
-export default function ChartSection({ symbol, ex, chart, onExpand }) {
+export default function ChartSection({ symbol, ex, up = true, onExpand }) {
   return (
     <section className="sb-sp__chart" aria-label="Chart">
-      <ChartFrame symbol={symbol} ex={ex} interval={chart.interval} chartStyle={chart.chartStyle} height={360} />
-      <ChartControls {...chart} onExpand={onExpand} />
+      <div className="sb-sp__simple">
+        <TradingViewWidget key={`${symbol}-${ex}-${up}`} name="symbol-overview" config={simpleChartConfig(symbol, ex, up)}
+                           label={`${symbol} price chart`} />
+      </div>
+      <button type="button" className="sb-sp__advanced" onClick={onExpand}>
+        <CandlestickChart size={16} aria-hidden /> Advanced chart
+      </button>
     </section>
   );
 }

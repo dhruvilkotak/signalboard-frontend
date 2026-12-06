@@ -47,8 +47,15 @@ describe("StockPage (phone)", () => {
     expect(got).toHaveBeenCalledWith("ORCL");
   });
 
-  it("chart uses the right exchange", () => {
-    render(<StockPage symbol="ORCL" quote={quote} isAdmin={false} />);
+  it("simple chart (TradingView Symbol Overview) with the right exchange; Advanced opens the full chart", () => {
+    const { container } = render(<StockPage symbol="ORCL" quote={quote} isAdmin={false} />);
+    const script = container.querySelector('script[src*="embed-widget-symbol-overview.js"]');
+    const cfg = JSON.parse(script.innerHTML);
+    expect(cfg.symbols[0][1]).toBe("NYSE:ORCL|1D");
+    expect(cfg).toMatchObject({ chartOnly: true, colorTheme: "dark", isTransparent: true, chartType: "area" });
+    expect(screen.queryByTitle("ORCL chart")).toBeNull();                 // full chart not loaded up front
+    fireEvent.click(screen.getByRole("button", { name: /Advanced chart/ }));
+    expect(screen.getByRole("dialog", { name: "Advanced chart · ORCL" })).toBeInTheDocument();
     expect(screen.getByTitle("ORCL chart").getAttribute("src")).toContain("NYSE%3AORCL");
   });
 
