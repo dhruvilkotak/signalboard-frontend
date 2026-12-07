@@ -40,12 +40,14 @@ export const simpleChartConfig = (sym, ex, up = true, range = "1D") => {
   const c = up ? UP : DOWN;
   return {
     symbols: [[sym, `${getTVSymbol(sym, ex)}|1D`]],   // "|1D" as in TradingView's own examples; the range comes from dateRanges
-    chartOnly: true, width: "100%", height: "100%", autosize: true, locale: "en",
+    // chartOnly off + valuesTracking "3" = values in a fixed legend at the top of
+    // the chart while dragging (with chartOnly on, only a tooltip under the finger)
+    chartOnly: false, width: "100%", height: "100%", autosize: true, locale: "en",
     colorTheme: "dark", isTransparent: true, backgroundColor: "rgba(0,0,0,0)",
     chartType: "area", lineWidth: 2, lineType: 0, lineColor: c,
     topColor: up ? "rgba(15,255,163,0.18)" : "rgba(248,81,73,0.18)", bottomColor: "rgba(0,0,0,0)",
     showVolume: false, showMA: false, hideDateRanges: true, hideMarketStatus: true, hideSymbolLogo: true,
-    scalePosition: "no", scaleMode: "Normal", noTimeScale: false, valuesTracking: "1",
+    scalePosition: "no", scaleMode: "Normal", noTimeScale: false, valuesTracking: "3",
     changeMode: "price-and-percent", fontSize: "10", gridLineColor: "rgba(0,0,0,0)",
     dateRanges: [RANGE_BARS[range] ?? RANGE_BARS["1D"]],
   };

@@ -53,7 +53,7 @@ describe("StockPage (phone)", () => {
     const cfg = JSON.parse(script.innerHTML);
     expect(cfg.symbols[0][1]).toBe("NYSE:ORCL|1D");
     expect(cfg.dateRanges).toEqual(["1d|1"]);
-    expect(cfg).toMatchObject({ chartOnly: true, colorTheme: "dark", isTransparent: true, chartType: "area", hideDateRanges: true });
+    expect(cfg).toMatchObject({ chartOnly: false, valuesTracking: "3", colorTheme: "dark", isTransparent: true, chartType: "area", hideDateRanges: true });
     // our range buttons sit below the chart and set the range
     fireEvent.click(within(screen.getByRole("group", { name: "Chart range" })).getByRole("button", { name: "1M" }));
     const cfg2 = JSON.parse(container.querySelector('script[src*="embed-widget-symbol-overview.js"]').innerHTML);
