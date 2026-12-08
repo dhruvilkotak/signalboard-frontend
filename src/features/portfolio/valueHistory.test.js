@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartGeometry, nearestIndex, rangeChange, visibleRanges, withLivePoint } from "./valueHistory";
+import { changeBetween, chartGeometry, nearestIndex, rangeChange, visibleRanges, withLivePoint } from "./valueHistory";
 
 const NOW = new Date(2026, 11, 4, 15, 0).getTime();   // Dec 4 2026, local
 const ids = (r) => r.map((x) => x.id);
@@ -26,6 +26,9 @@ describe("account value history", () => {
     ];
     expect(rangeChange(pts)).toEqual({ amount: 500, pct: 5 });
     expect(rangeChange(pts.slice(0, 1))).toBeNull();
+    // a deposit in between is not a gain
+    expect(changeBetween({ value: 10000, deposits: 10000 }, { value: 11100, deposits: 11000 }))
+      .toEqual({ amount: 100, pct: 1 });
   });
 
   it("geometry keeps the baseline in view and maps the line", () => {
