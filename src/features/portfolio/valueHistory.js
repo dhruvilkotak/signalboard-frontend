@@ -29,13 +29,19 @@ export function withLivePoint(points, live, now = Date.now()) {
   return [...rest, { date: today, value: live.value, deposits: live.deposits, live: true }];
 }
 
-/** Profit = value − what you put in. Change over the range adjusts for deposits. */
-export function rangeChange(points) {
-  if (points.length < 2) return null;
-  const a = points[0];
-  const b = points[points.length - 1];
+/**
+ * Change from point a to point b, ignoring money you added or took out in
+ * between (a deposit isn't a gain). % is of the value at a.
+ */
+export function changeBetween(a, b) {
   const gain = (b.value - b.deposits) - (a.value - a.deposits);
   return { amount: gain, pct: a.value ? (gain / a.value) * 100 : 0 };
+}
+
+/** Change over the whole range (first point -> last). */
+export function rangeChange(points) {
+  if (points.length < 2) return null;
+  return changeBetween(points[0], points[points.length - 1]);
 }
 
 /**

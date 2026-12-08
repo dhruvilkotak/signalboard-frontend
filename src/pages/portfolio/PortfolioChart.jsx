@@ -1,8 +1,9 @@
 // pages/portfolio/PortfolioChart.jsx — total + today's change, account-value line +
-// range chips. While you drag, the numbers show that day instead.
+// range chips. While you touch the line, the total shows that day's value and the
+// line under it shows the change from the start of the range to that day.
 import { useState } from "react";
 import { usePortfolioHistory } from "../../features/portfolio/usePortfolioHistory";
-import { prettyDate, visibleRanges, withLivePoint } from "../../features/portfolio/valueHistory";
+import { changeBetween, prettyDate, visibleRanges, withLivePoint } from "../../features/portfolio/valueHistory";
 import { money } from "../../lib/format";
 import { Change, Skeleton, cx } from "../../ui";
 import ValueChart from "./ValueChart";
@@ -14,14 +15,15 @@ export default function PortfolioChart({ total, deposits, today, todayPct, histo
   const hist = usePortfolioHistory(range);
   const points = withLivePoint(hist.points, { value: total, deposits });
   const at = scrub != null ? points[scrub] : null;
+  const atChange = at ? changeBetween(points[0], at) : null;
 
   return (
     <section className="sb-pc" aria-label="Account value">
       <p className="sb-pt__total">{money(at ? at.value : total)}</p>
       {at ? (
         <p className="sb-pt__line">
-          <Change amount={at.value - at.deposits} pct={at.deposits ? ((at.value - at.deposits) / at.deposits) * 100 : 0} />
-          {" "}<span>{at.live ? "Now" : prettyDate(at.date)} · vs. deposits</span>
+          <Change amount={atChange.amount} pct={atChange.pct} />
+          {" "}<span>{at.live ? "Now" : prettyDate(at.date)}</span>
         </p>
       ) : today != null && (
         <p className="sb-pt__line"><Change amount={today} pct={todayPct} /> <span>Today</span></p>

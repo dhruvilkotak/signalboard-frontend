@@ -29,16 +29,20 @@ describe("PortfolioChart", () => {
     expect(screen.getByRole("button", { name: "5Y" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("dragging shows that day's value and profit vs. deposits", () => {
-    render(<PortfolioChart {...props} />);
+  it("touching shows that day's value and the change from the start of the range", () => {
+    render(<PortfolioChart {...props} today={52.71} todayPct={0.5} />);
     const svg = screen.getByRole("img", { name: "Account value over time" });
     svg.getBoundingClientRect = () => ({ left: 0, width: 360, top: 0, height: 180 });
-    fireEvent.pointerDown(svg, { clientX: 1, buttons: 1, pointerType: "touch" });
+    fireEvent.pointerDown(svg, { clientX: 180, buttons: 1, pointerType: "touch" });   // middle point
+    expect(screen.getByText("$10,400.00")).toBeInTheDocument();
+    expect(screen.getByText("+$200.00 (+1.96%)")).toBeInTheDocument();
+    expect(screen.getByText("Nov 20, 2026")).toBeInTheDocument();
+    fireEvent.pointerDown(svg, { clientX: 1, buttons: 1, pointerType: "touch" });     // first point = no change
     expect(screen.getByText("$10,200.00")).toBeInTheDocument();
-    expect(screen.getByText("+$200.00 (+2.00%)")).toBeInTheDocument();
-    expect(screen.getByText(/Nov 4, 2026 · vs. deposits/)).toBeInTheDocument();
-    fireEvent.pointerUp(svg, { pointerType: "touch" });
+    expect(screen.getByText("$0.00 (0.00%)")).toBeInTheDocument();
+    fireEvent.pointerUp(svg, { pointerType: "touch" });                               // lift -> back to now
     expect(screen.getByText("$10,660.00")).toBeInTheDocument();
+    expect(screen.getByText("Today")).toBeInTheDocument();
   });
 
   it("no history yet: says when it starts, hides 1Y/5Y", () => {
